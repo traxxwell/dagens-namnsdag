@@ -95,6 +95,16 @@
         else article.removeAttribute("aria-label");
       });
     }
+    // Refresh the passed-day state once at the next local midnight.
+    function scheduleMidnightUpdate() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      setTimeout(() => {
+        updatePassedDays();
+        scheduleMidnightUpdate();
+      }, nextMidnight.getTime() - now.getTime());
+    }
+
     fetch("./weeklymeal.json?t=" + Date.now(), { cache:"no-store" })
       .then(response => { if (!response.ok) throw Error(); return response.json(); })
       .then(data => {
@@ -119,15 +129,16 @@
           if (item.accessories) {
             const accessories = document.createElement("div");
             accessories.className = "accessories";
-            accessories.textContent = item.accessories;
+            const accessoriesLabel = document.createElement("strong");
+            accessoriesLabel.textContent = "Serveras med: ";
+            accessories.append(accessoriesLabel, document.createTextNode(item.accessories));
             article.appendChild(accessories);
           }
           daysEl.appendChild(article);
         });
         statusEl.textContent = "";
         updatePassedDays();
-        // Re-check each minute so today's card dims shortly after 13:00 even if the page stays open.
-        setInterval(updatePassedDays, 60 * 1000);
+        scheduleMidnightUpdate();
       })
       .catch(() => { statusEl.textContent = "Veckans matsedel är inte publicerad ännu. Försök igen senare."; });
   </script>
