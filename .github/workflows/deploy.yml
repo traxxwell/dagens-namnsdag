@@ -117,21 +117,21 @@ jobs:
 
               title = clean(item.findtext("title", default=""))
               description = clean(item.findtext("description", default=""))
-              description = re.sub(r"^dagens\\s*", "", description, flags=re.I).strip()
+              description = re.sub(r"^dagens\s*", "", description, flags=re.I).strip()
               is_side = bool(re.search(r"tillbehör", title + " " + description, re.I))
               entry = grouped.setdefault(date, {"date": date.strftime("%d/%m"), "weekday": wanted[date], "meal": "", "accessories": []})
               if is_side:
                   side_text = description or title
-                  side_text = re.sub(r"^(?:måndag|tisdag|onsdag|torsdag|fredag)\\s*", "", side_text, flags=re.I)
-                  side_text = re.sub(r"^tillbehör\\s*[:\\-]?\\s*", "", side_text, flags=re.I).strip()
+                  side_text = re.sub(r"^(?:måndag|tisdag|onsdag|torsdag|fredag)\s*", "", side_text, flags=re.I)
+                  side_text = re.sub(r"^tillbehör\s*[:\-]?\s*", "", side_text, flags=re.I).strip()
                   if side_text:
                       entry["accessories"].append(side_text)
               else:
                   # Some Matilda weekly RSS items put the dish in <title>
                   # and leave <description> empty. Use the title as a fallback.
                   meal_text = description or title
-                  meal_text = re.sub(r"^(?:måndag|tisdag|onsdag|torsdag|fredag)\\s*[:\\-]?\\s*", "", meal_text, flags=re.I).strip()
-                  meal_text = re.sub(r"^dagens(?:\\s+lunch)?\\s*[:\\-]?\\s*", "", meal_text, flags=re.I).strip()
+                  meal_text = re.sub(r"^(?:måndag|tisdag|onsdag|torsdag|fredag)\s*[:\-]?\s*", "", meal_text, flags=re.I).strip()
+                  meal_text = re.sub(r"^dagens(?:\s+lunch)?\s*[:\-]?\s*", "", meal_text, flags=re.I).strip()
                   if meal_text:
                       if entry["meal"]:
                           entry["meal"] += " • " + meal_text
