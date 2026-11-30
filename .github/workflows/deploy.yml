@@ -87,21 +87,31 @@ jobs:
               return html.unescape(" ".join(value.split())).strip()
 
           for item in root.findall("./channel/item"):
-              fields = [item.findtext(tag, default="") for tag in ("guid", "link", "title", "pubDate", "description")]
-              fields += [node.text or "" for node in item if node.tag.endswith("updated")]
-              text = " ".join(fields)
-              found = re.search(r"\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b", text)
-              if found:
-                  date = datetime.date(int(found.group(1)), int(found.group(2)), int(found.group(3)))
-              else:
-                  found = re.search(r"\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b", text)
+              metadata = [item.findtext(tag, default="") for tag in ("guid", "link", "title", "pubDate")]
+              metadata += [node.text or "" for node in item if node.tag.endswith("updated")]
+              description_raw = item.findtext("description", default="")
+              title_raw = item.findtext("title", default="")
+              # Prefer dates in the item's identifying metadata. A date embedded in
+              # meal text should not accidentally assign the meal to another day.
+              date = None
+              for source in (" ".join(metadata), title_raw):
+                  found = re.search(r"\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b", source)
+                  if found:
+                      date = datetime.date(int(found.group(1)), int(found.group(2)), int(found.group(3)))
+                      break
+                  found = re.search(r"\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b", source)
                   if found:
                       date = datetime.date(int(found.group(3)), int(found.group(2)), int(found.group(1)))
-                  else:
-                      day_match = re.search(r"\b(måndag|tisdag|onsdag|torsdag|fredag)\b", text.lower())
-                      if not day_match:
-                          continue
-                      date = monday + datetime.timedelta(days=day_names[day_match.group(1)])
+                      break
+              if date is None:
+                  # Matilda may identify a daily item by weekday rather than ISO date.
+                  for source in (title_raw, description_raw, " ".join(metadata)):
+                      day_match = re.search(r"\b(måndag|tisdag|onsdag|torsdag|fredag)\b", source.lower())
+                      if day_match:
+                          date = monday + datetime.timedelta(days=day_names[day_match.group(1)])
+                          break
+              if date is None:
+                  continue
               if date not in wanted:
                   continue
 
