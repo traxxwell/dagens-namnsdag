@@ -29,7 +29,7 @@
   <main>
     <header>
       <div class="eyebrow">Tystberga skola</div>
-      <h1 id="title">Veckans lunch</h1>
+      <h1 id="title">Lunch – Vecka …</h1>
       <div class="sub" id="week">Måndag–Fredag</div>
     </header>
     <section id="days" aria-live="polite"></section>
@@ -60,7 +60,7 @@
       .then(data => {
         const meals = Array.isArray(data.meals) ? data.meals : [];
         if (!meals.length) throw Error("Ingen matsedel");
-        titleEl.textContent = "Veckans lunch – vecka " + isoWeekNumber(new Date());
+        titleEl.textContent = "Lunch – Vecka " + isoWeekNumber(new Date());
         meals.forEach(item => {
           const article = document.createElement("article");
           article.className = "day";
