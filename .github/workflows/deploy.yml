@@ -118,7 +118,10 @@ jobs:
               title = clean(item.findtext("title", default=""))
               description = clean(item.findtext("description", default=""))
               description = re.sub(r"^dagens\s*", "", description, flags=re.I).strip()
-              is_side = bool(re.search(r"tillbehör", title + " " + description, re.I))
+              if wanted[date] in ("Torsdag", "Fredag"):
+                  print("RSS DEBUG", wanted[date], "title=", repr(title_raw), "description=", repr(description_raw),
+                        "all_fields=", repr([(node.tag, node.text) for node in item]))
+              is_side = bool(re.search(r"^(?:tillbehör|tillbehören)(?:\s|:|-|$)", title + " " + description, re.I))
               entry = grouped.setdefault(date, {"date": date.strftime("%d/%m"), "weekday": wanted[date], "meal": "", "accessories": []})
               if is_side:
                   side_text = description or title
