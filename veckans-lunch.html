@@ -82,6 +82,19 @@
       if (!date || Number.isNaN(date.getTime())) return dateText || "";
       return new Intl.DateTimeFormat("sv-SE", { day:"numeric", month:"long" }).format(date);
     }
+
+    function updatePassedDays() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      document.querySelectorAll(".day[data-meal-date]").forEach(article => {
+        const [year, month, day] = article.dataset.mealDate.split("-").map(Number);
+        const mealDate = new Date(year, month - 1, day);
+        const passed = mealDate < today || (mealDate.getTime() === today.getTime() && now.getHours() >= 13);
+        article.classList.toggle("passed", passed);
+        if (passed) article.setAttribute("aria-label", article.dataset.weekday + " – passerad lunch");
+        else article.removeAttribute("aria-label");
+      });
+    }
     fetch("./weeklymeal.json?t=" + Date.now(), { cache:"no-store" })
       .then(response => { if (!response.ok) throw Error(); return response.json(); })
       .then(data => {
@@ -91,12 +104,9 @@
         meals.forEach((item, index) => {
           const article = document.createElement("article");
           const mealDate = getMealDate(item, index);
-          const today = new Date();
-          today.setHours(0, 0, 0, 0);
-          mealDate.setHours(0, 0, 0, 0);
-          const passed = mealDate < today;
-          article.className = "day" + (passed ? " passed" : "");
-          if (passed) article.setAttribute("aria-label", item.weekday + " – passerad lunch");
+          article.className = "day";
+          article.dataset.mealDate = [mealDate.getFullYear(), String(mealDate.getMonth() + 1).padStart(2, "0"), String(mealDate.getDate()).padStart(2, "0")].join("-");
+          article.dataset.weekday = item.weekday;
           const weekday = document.createElement("div");
           weekday.className = "weekday";
           weekday.textContent = item.weekday + (item.date ? " " + formatDate(item.date) : "");
@@ -115,6 +125,9 @@
           daysEl.appendChild(article);
         });
         statusEl.textContent = "";
+        updatePassedDays();
+        // Re-check each minute so today's card dims shortly after 13:00 even if the page stays open.
+        setInterval(updatePassedDays, 60 * 1000);
       })
       .catch(() => { statusEl.textContent = "Veckans matsedel är inte publicerad ännu. Försök igen senare."; });
   </script>
