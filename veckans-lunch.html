@@ -17,7 +17,8 @@
     .eyebrow { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; opacity:.65; }
     h1 { margin:7px 0 0; font-size:clamp(25px,7vw,34px); font-weight:700; letter-spacing:-.04em; }
     .sub { margin-top:8px; font-size:14px; font-weight:600; opacity:.65; }
-    .day { background:color-mix(in srgb,var(--day-text) 10%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); border-radius:20px; padding:18px 20px; margin-top:12px; position:relative; overflow:hidden; }
+    .day { background:color-mix(in srgb,var(--day-text) 10%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); border-radius:20px; padding:18px 20px; margin-top:12px; position:relative; overflow:hidden; transition:filter .2s ease,opacity .2s ease; }
+    .day.passed { filter:grayscale(.45); opacity:.62; }
     .day:after { content:""; position:absolute; bottom:0; left:0; right:0; height:4px; background:var(--day-primary); }
     .weekday { font-size:15px; font-weight:700; letter-spacing:.04em; opacity:.85; }
     .meal { margin-top:7px; font-size:16px; font-weight:600; line-height:1.35; overflow-wrap:anywhere; }
@@ -52,10 +53,33 @@
       return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
     }
 
+    function parseMealDate(dateText) {
+      const text = String(dateText || "").trim().toLowerCase();
+      let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      match = text.match(/^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{4}))?/);
+      if (match) return new Date(Number(match[3] || new Date().getFullYear()), Number(match[2]) - 1, Number(match[1]));
+      const months = { januari:0, februari:1, mars:2, april:3, maj:4, juni:5, juli:6, augusti:7, september:8, oktober:9, november:10, december:11 };
+      match = text.match(/^(\d{1,2})\s+([a-zåäö]+)(?:,?\s+(\d{4}))?/);
+      if (match && months[match[2]] !== undefined) return new Date(Number(match[3] || new Date().getFullYear()), months[match[2]], Number(match[1]));
+      return null;
+    }
+
+    function getMealDate(item, index) {
+      const parsed = parseMealDate(item.date);
+      if (parsed && !Number.isNaN(parsed.getTime())) return parsed;
+      const weekdayIndex = { måndag:0, tisdag:1, onsdag:2, torsdag:3, fredag:4 }[String(item.weekday || "").toLowerCase()];
+      const dayIndex = weekdayIndex === undefined ? index : weekdayIndex;
+      const today = new Date();
+      const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+      monday.setDate(monday.getDate() + dayIndex);
+      return monday;
+    }
+
     function formatDate(dateText) {
-      const match = String(dateText || "").match(/^(\d{1,2})[./-](\d{1,2})/);
-      if (!match) return dateText || "";
-      const date = new Date(new Date().getFullYear(), Number(match[2]) - 1, Number(match[1]));
+      const date = parseMealDate(dateText);
+      if (!date || Number.isNaN(date.getTime())) return dateText || "";
       return new Intl.DateTimeFormat("sv-SE", { day:"numeric", month:"long" }).format(date);
     }
     fetch("./weeklymeal.json?t=" + Date.now(), { cache:"no-store" })
@@ -64,9 +88,15 @@
         const meals = Array.isArray(data.meals) ? data.meals : [];
         if (!meals.length) throw Error("Ingen matsedel");
         titleEl.textContent = "Lunch – Vecka " + isoWeekNumber(new Date());
-        meals.forEach(item => {
+        meals.forEach((item, index) => {
           const article = document.createElement("article");
-          article.className = "day";
+          const mealDate = getMealDate(item, index);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          mealDate.setHours(0, 0, 0, 0);
+          const passed = mealDate < today;
+          article.className = "day" + (passed ? " passed" : "");
+          if (passed) article.setAttribute("aria-label", item.weekday + " – passerad lunch");
           const weekday = document.createElement("div");
           weekday.className = "weekday";
           weekday.textContent = item.weekday + (item.date ? " " + formatDate(item.date) : "");
