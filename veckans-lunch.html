@@ -74,6 +74,14 @@
           meal.className = "meal";
           meal.textContent = item.meal;
           article.append(weekday, meal);
+
+          // Show the day's accessories in the same card, separated from the dish.
+          if (item.accessories) {
+            const accessories = document.createElement("div");
+            accessories.className = "accessories";
+            accessories.textContent = item.accessories;
+            article.appendChild(accessories);
+          }
           daysEl.appendChild(article);
         });
         statusEl.textContent = "";
