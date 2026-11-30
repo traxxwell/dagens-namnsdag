@@ -29,7 +29,7 @@
   <main>
     <header>
       <div class="eyebrow">Tystberga skola</div>
-      <h1>Veckans lunch</h1>
+      <h1 id="title">Veckans lunch</h1>
       <div class="sub" id="week">Måndag–Fredag</div>
     </header>
     <section id="days" aria-live="polite"></section>
@@ -40,17 +40,33 @@
   <script>
     const daysEl = document.getElementById("days");
     const statusEl = document.getElementById("status");
+    const titleEl = document.getElementById("title");
+
+    function isoWeekNumber(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function formatDate(dateText) {
+      const match = String(dateText || "").match(/^(\d{1,2})[./-](\d{1,2})/);
+      if (!match) return dateText || "";
+      const date = new Date(new Date().getFullYear(), Number(match[2]) - 1, Number(match[1]));
+      return new Intl.DateTimeFormat("sv-SE", { day:"numeric", month:"long" }).format(date);
+    }
     fetch("./weeklymeal.json?t=" + Date.now(), { cache:"no-store" })
       .then(response => { if (!response.ok) throw Error(); return response.json(); })
       .then(data => {
         const meals = Array.isArray(data.meals) ? data.meals : [];
         if (!meals.length) throw Error("Ingen matsedel");
+        titleEl.textContent = "Veckans lunch – vecka " + isoWeekNumber(new Date());
         meals.forEach(item => {
           const article = document.createElement("article");
           article.className = "day";
           const weekday = document.createElement("div");
           weekday.className = "weekday";
-          weekday.textContent = item.weekday + (item.date ? " " + item.date : "");
+          weekday.textContent = item.weekday + (item.date ? " " + formatDate(item.date) : "");
           const meal = document.createElement("div");
           meal.className = "meal";
           meal.textContent = item.meal;
