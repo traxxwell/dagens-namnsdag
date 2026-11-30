@@ -127,16 +127,27 @@ jobs:
                   if side_text:
                       entry["accessories"].append(side_text)
               else:
-                  # Some Matilda weekly RSS items put the dish in <title>
-                  # and leave <description> empty. Use the title as a fallback.
-                  meal_text = description or title
-                  meal_text = re.sub(r"^(?:måndag|tisdag|onsdag|torsdag|fredag)\s*[:\-]?\s*", "", meal_text, flags=re.I).strip()
-                  meal_text = re.sub(r"^dagens(?:\s+lunch)?\s*[:\-]?\s*", "", meal_text, flags=re.I).strip()
+                  # Matilda can place the dish in description, encoded/summary,
+                  # or title. Try each field and skip headings such as "Dagens".
+                  candidates = [description]
+                  candidates += [clean(node.text or "") for node in item
+                                if node.tag.lower().endswith(("encoded", "summary", "content"))]
+                  candidates += [title]
+                  meal_text = ""
+                  for candidate in candidates:
+                      candidate = re.sub(r"^(?:måndag|tisdag|onsdag|torsdag|fredag)\s*[:\-]?\s*", "", candidate, flags=re.I).strip()
+                      candidate = re.sub(r"^dagens(?:\s+lunch)?\s*[:\-]?\s*", "", candidate, flags=re.I).strip()
+                      candidate = re.sub(r"^lunch\s*[:\-]?\s*", "", candidate, flags=re.I).strip()
+                      if candidate and candidate.lower() not in day_names and not re.search(r"tillbehör", candidate, re.I):
+                          meal_text = candidate
+                          break
                   if meal_text:
                       if entry["meal"]:
                           entry["meal"] += " • " + meal_text
                       else:
                           entry["meal"] = meal_text
+                  elif wanted[date] == "Torsdag":
+                      print("Thursday RSS item had no meal text; title=", repr(title_raw), "description=", repr(description_raw), "fields=", repr([(node.tag, node.text) for node in item]))
 
           meals = list(grouped.values())
           meals.sort(key=lambda item: weekdays.index(item["weekday"]))
