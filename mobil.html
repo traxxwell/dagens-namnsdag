@@ -55,6 +55,7 @@
       <div class="eyebrow">Tystberga skola</div>
       <h1>Namnsdag & lunch</h1>
       <div class="date" id="date">Hämtar dagens datum…</div>
+      <div class="date" id="weekNumber">Vecka …</div>
     </header>
     <section class="panel" aria-live="polite">
       <div class="label">Namnsdag</div>
@@ -93,11 +94,18 @@
     const mealEl = document.getElementById("meal");
     const statusEl = document.getElementById("status");
     const dateEl = document.getElementById("date");
+    const weekNumberEl = document.getElementById("weekNumber");
 
     function todayInSweden() {
       const parts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Stockholm", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date());
       const get = type => parts.find(p => p.type === type).value;
       return get("year") + "-" + get("month") + "-" + get("day");
+    }
+    function isoWeekNumber(date) {
+      const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+      d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
     }
     function extractNames(data) {
       if (Array.isArray(data)) return data.map(x => typeof x === "string" ? x : x?.name || x?.names).flat().filter(Boolean);
@@ -114,6 +122,8 @@
       dateParts[0] = dateParts[0].charAt(0).toLocaleUpperCase("sv-SE") + dateParts[0].slice(1);
       dateParts[dateParts.length - 1] = dateParts[dateParts.length - 1].charAt(0).toLocaleUpperCase("sv-SE") + dateParts[dateParts.length - 1].slice(1);
       dateEl.textContent = dateParts.join(" ");
+      const [year, month, day] = todayInSweden().split("-").map(Number);
+      weekNumberEl.textContent = "Vecka " + isoWeekNumber(new Date(Date.UTC(year, month - 1, day)));
       const tasks = [
         fetch("https://namnsdag.tammergard.se/api/v1/today?countryCode=SE", { cache:"no-store" })
           .then(r => { if (!r.ok) throw Error(); return r.json(); })
