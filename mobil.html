@@ -24,6 +24,8 @@
     .label { color:var(--day-text); font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
     .value { margin:12px 0 0; font-size:clamp(25px,7vw,35px); font-weight:700; line-height:1.2; overflow-wrap:anywhere; white-space:pre-line; }
     .meal { font-size:clamp(21px,5.8vw,29px); }
+    .accessories { margin-top:12px; padding-top:10px; border-top:1px solid color-mix(in srgb, var(--day-text) 22%, transparent); font-size:13px; font-weight:500; line-height:1.4; opacity:.72; overflow-wrap:anywhere; }
+    .accessories strong { font-weight:700; }
     .school { margin-top:12px; font-size:13px; font-weight:600; color:var(--text); opacity:.85; }
     .status { margin-top:16px; min-height:18px; text-align:center; font-size:12px; font-weight:600; opacity:.55; }
     .refresh { display:block; margin:14px auto 0; border:0; border-radius:999px; padding:11px 18px; background:var(--day-primary); color:var(--day-background); font:700 14px "Quicksand",sans-serif; cursor:pointer; }
@@ -64,6 +66,7 @@
     <section class="panel" aria-live="polite">
       <div class="label">Dagens lunch</div>
       <div class="value meal" id="meal">Hämtar…</div>
+      <div class="accessories" id="accessories" hidden></div>
     </section>
     <a class="refresh secondary" href="./veckans-lunch.html" style="text-decoration:none;text-align:center">Visa veckans lunch</a>
     <div class="status" id="status"></div>
@@ -92,6 +95,7 @@
   <script>
     const namesEl = document.getElementById("names");
     const mealEl = document.getElementById("meal");
+    const accessoriesEl = document.getElementById("accessories");
     const statusEl = document.getElementById("status");
     const dateEl = document.getElementById("date");
     const weekNumberEl = document.getElementById("weekNumber");
@@ -132,7 +136,23 @@
         fetch("./meal.json?t=" + Date.now(), { cache:"no-store" })
           .then(r => { if (!r.ok) throw Error(); return r.json(); })
           .then(data => { if (data.date !== todayInSweden()) throw Error(); mealEl.textContent = data.meal || "Ingen lunchinformation hittades"; })
-          .catch(() => { mealEl.textContent = "Dagens lunch uppdateras…"; })
+          .catch(() => { mealEl.textContent = "Dagens lunch uppdateras…"; }),
+        fetch("./weeklymeal.json?t=" + Date.now(), { cache:"no-store" })
+          .then(r => { if (!r.ok) throw Error(); return r.json(); })
+          .then(data => {
+            const weekday = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", weekday:"long" }).format(new Date());
+            const todayMeal = (data.meals || []).find(item => String(item.weekday || "").toLowerCase() === weekday);
+            accessoriesEl.replaceChildren();
+            if (todayMeal && todayMeal.accessories) {
+              const label = document.createElement("strong");
+              label.textContent = "Serveras med: ";
+              accessoriesEl.append(label, document.createTextNode(todayMeal.accessories));
+              accessoriesEl.hidden = false;
+            } else {
+              accessoriesEl.hidden = true;
+            }
+          })
+          .catch(() => { accessoriesEl.hidden = true; })
       ];
       await Promise.all(tasks);
       statusEl.textContent = "Senast kontrollerad " + new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", hour:"2-digit", minute:"2-digit" }).format(new Date());
