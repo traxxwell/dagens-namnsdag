@@ -87,7 +87,7 @@ jobs:
               return html.unescape(" ".join(value.split())).strip()
 
           for item in root.findall("./channel/item"):
-              fields = [item.findtext(tag, default="") for tag in ("guid", "link", "title", "pubDate")]
+              fields = [item.findtext(tag, default="") for tag in ("guid", "link", "title", "pubDate", "description")]
               fields += [node.text or "" for node in item if node.tag.endswith("updated")]
               text = " ".join(fields)
               found = re.search(r"\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b", text)
