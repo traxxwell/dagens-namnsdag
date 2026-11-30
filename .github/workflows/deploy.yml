@@ -141,7 +141,7 @@ jobs:
                       candidate = re.sub(r"^(?:måndag|tisdag|onsdag|torsdag|fredag)(?=\s|[:\-]|$)\s*[:\-]?\s*", "", candidate, flags=re.I).strip()
                       candidate = re.sub(r"^dagens(?:\s+lunch)?\s*[:\-]?\s*", "", candidate, flags=re.I).strip()
                       candidate = re.sub(r"^lunch\s*[:\-]?\s*", "", candidate, flags=re.I).strip()
-                      if candidate and candidate.lower() not in day_names and not re.search(r"tillbehör", candidate, re.I) and not re.search(r"\b\d{1,2}\s+(?:januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december)\b", candidate, re.I):
+                      if candidate and candidate.lower() not in day_names and not re.search(r"^(?:tillbehör|tillbehören)(?:\\s|:|-|$)", candidate, re.I) and not re.search(r"\b\d{1,2}\s+(?:januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december)\b", candidate, re.I):
                           meal_text = candidate
                           break
                   if meal_text:
