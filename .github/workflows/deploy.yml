@@ -121,7 +121,7 @@ jobs:
               if wanted[date] in ("Torsdag", "Fredag"):
                   print("RSS DEBUG", wanted[date], "title=", repr(title_raw), "description=", repr(description_raw),
                         "all_fields=", repr([(node.tag, node.text) for node in item]))
-              is_side = bool(re.search(r"^(?:tillbehör|tillbehören)(?:\s|:|-|$)", description, re.I) or re.search(r"^(?:tillbehör|tillbehören)(?:\s|:|-|$)", title, re.I))
+              is_side = bool(re.search(r"^(?:tillbehör|tillbehören)(?:\s|:|-|$)", description, re.I))
               entry = grouped.setdefault(date, {"date": date.strftime("%d/%m"), "weekday": wanted[date], "meal": "", "accessories": []})
               if is_side:
                   side_text = description or title
@@ -141,7 +141,7 @@ jobs:
                       candidate = re.sub(r"^(?:måndag|tisdag|onsdag|torsdag|fredag)(?=\s|[:\-]|$)\s*[:\-]?\s*", "", candidate, flags=re.I).strip()
                       candidate = re.sub(r"^dagens(?:\s+lunch)?\s*[:\-]?\s*", "", candidate, flags=re.I).strip()
                       candidate = re.sub(r"^lunch\s*[:\-]?\s*", "", candidate, flags=re.I).strip()
-                      if candidate and candidate.lower() not in day_names and not re.search(r"tillbehör", candidate, re.I) and not re.search(r"\\b\\d{1,2}\\s+(?:januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december)\\b", candidate, re.I):
+                      if candidate and candidate.lower() not in day_names and not re.search(r"tillbehör", candidate, re.I) and not re.search(r"\b\d{1,2}\s+(?:januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december)\b", candidate, re.I):
                           meal_text = candidate
                           break
                   if meal_text:
