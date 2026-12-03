@@ -155,7 +155,7 @@
     }
     function showDay(day) {
       document.getElementById("selectedDayName").textContent = dayNames[day];
-      renderActivities(document.getElementById("selectedActivities"), activities[day], "Inga aktiviteter är angivna för den här dagen.");
+      renderActivities(document.getElementById("selectedActivities"), activities[day], "Ingen aktivitet registrerad.");
       document.querySelectorAll(".day-tab").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.day) === day)));
     }
     const parts = swedishDateParts();
@@ -166,7 +166,7 @@
     document.getElementById("dateLine").textContent = parts.date + "  •  Vecka " + week;
     document.getElementById("weekLabel").textContent = "Vecka " + week + " · Planering till vecka 51";
     if (parts.weekday >= 1 && parts.weekday <= 5) {
-      renderActivities(document.getElementById("todayActivities"), activities[parts.weekday], "Inga aktiviteter är angivna för den här dagen.");
+      renderActivities(document.getElementById("todayActivities"), activities[parts.weekday], "Ingen aktivitet registrerad.");
       showDay(parts.weekday);
     } else {
       renderActivities(document.getElementById("todayActivities"), [], "Fritidsaktiviteterna visas måndag till fredag.");
