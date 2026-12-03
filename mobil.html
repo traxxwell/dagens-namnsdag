@@ -33,6 +33,7 @@
     .refresh.secondary { margin-top:10px; background:transparent; color:var(--day-text); border:1px solid color-mix(in srgb, var(--day-text) 45%, transparent); }
     .credit { margin:16px auto 0; text-align:center; font-size:12px; font-weight:600; opacity:.55; }
     .credit .heart { color:inherit; font-family:inherit; font-size:1em; font-weight:400; }
+    .last-updated { margin:5px auto 0; text-align:center; font-size:11px; font-weight:500; opacity:.42; }
     .install-cta { display:block; width:max-content; max-width:100%; margin:14px auto 0; border:1px solid color-mix(in srgb, var(--day-text) 38%, transparent); border-radius:999px; padding:11px 18px; background:color-mix(in srgb, var(--day-text) 12%, var(--day-background)); color:var(--day-text); font:700 14px "Quicksand",sans-serif; cursor:pointer; }
     .install-cta:active { transform:scale(.99); }
     .guide-backdrop { position:fixed; inset:0; z-index:20; display:none; align-items:center; justify-content:center; padding:18px; background:#0009; }
@@ -72,6 +73,7 @@
     <button class="refresh" type="button" id="refresh">Uppdatera</button>
     <button class="install-cta" type="button" id="showInstallGuide">Spara sidan</button>
     <div class="credit">Skapad med <span class="heart" aria-hidden="true">♡︎</span> av Tony Ejremar, 2026</div>
+    <div class="last-updated" id="lastUpdated">Senaste ändringen: hämtar datum…</div>
     <div class="guide-backdrop" id="installGuide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
       <div class="guide">
         <h2 id="guideTitle">Spara sidan</h2>
@@ -248,7 +250,25 @@
     });
     guideEl.addEventListener("click", event => { if (event.target === guideEl) closeInstallGuide(); });
 
+    async function loadLastUpdated() {
+      const updatedEl = document.getElementById("lastUpdated");
+      try {
+        const response = await fetch("https://api.github.com/repos/traxxwell/dagens-namnsdag/commits?per_page=1", { cache: "no-store" });
+        if (!response.ok) throw new Error("GitHub API unavailable");
+        const commits = await response.json();
+        const date = commits?.[0]?.commit?.committer?.date || commits?.[0]?.commit?.author?.date;
+        if (!date) throw new Error("No commit date");
+        const formatted = new Intl.DateTimeFormat("sv-SE", {
+          day: "numeric", month: "long", year: "numeric"
+        }).format(new Date(date));
+        updatedEl.textContent = "Senaste ändringen: " + formatted;
+      } catch (error) {
+        updatedEl.textContent = "Senaste ändringen: kunde inte hämtas";
+      }
+    }
+
     document.getElementById("refresh").addEventListener("click", update);
+    loadLastUpdated();
     update();
     scheduleMidnightUpdate();
   </script>
