@@ -52,6 +52,27 @@
     .guide-link-row button { border:0; border-radius:10px; padding:10px 12px; background:var(--day-primary); color:var(--day-background); font:700 13px "Quicksand",sans-serif; cursor:pointer; }
     .copy-status { min-height:18px; margin:8px 0 0; font-size:12px; font-weight:700; }
 
+    /* Rastvärdsschema */
+    #rastView { display:none; margin-top:17px; }
+    #rastView.open { display:block; }
+    .rast-head { text-align:center; margin:0 0 12px; }
+    .rast-head h2 { margin:0 0 5px; font-size:22px; }
+    .rast-head p { margin:0; color:var(var(--day-text)); font-size:12px; font-weight:600; }
+    .rast-day-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:14px 0; }
+    .rast-day-tab { min-width:0; border:1px solid #B3CDE055; border-radius:12px; padding:11px 2px; background:var(color-mix(in srgb,var(--day-text) 10%,var(--day-background))); color:var(var(--day-text)); font:700 12px "Quicksand",sans-serif; cursor:pointer; }
+    .rast-day-tab[aria-pressed="true"] { background:var(var(--day-text)); color:var(var(--day-background)); border-color:var(var(--day-text)); }
+    .rast-pass { background:#003366; border:1px solid #6497B155; border-radius:18px; padding:17px 14px; margin-top:12px; }
+    .rast-pass h3 { margin:0 0 12px; text-align:center; font-size:17px; }
+    .rast-list { display:grid; gap:7px; }
+    .rast-row { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:8px; align-items:center; padding:10px 11px; border-radius:12px; background:#005B96; border:1px solid #B3CDE033; }
+    .rast-place { color:var(var(--day-text)); font-size:12px; line-height:1.25; font-weight:700; }
+    .rast-people { color:var(var(--day-text)); font-size:14px; line-height:1.35; font-weight:700; text-align:right; overflow-wrap:anywhere; }
+    .rast-count { display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding:12px 13px; border-radius:12px; background:#001F3F88; color:var(var(--day-text)); font-size:13px; font-weight:700; }
+    .rast-count strong { color:var(var(--day-text)); font-size:19px; }
+    .rast-empty { opacity:.65; }
+    .rast-note { margin:12px 4px 0; color:var(var(--day-text)); font-size:11px; line-height:1.45; text-align:center; opacity:.75; }
+
+
   </style>
 </head>
 <body>
@@ -72,7 +93,29 @@
     <a class="refresh secondary" href="./veckans-lunch.html" style="text-decoration:none;text-align:center">Visa veckans lunch</a>
     <div class="status" id="status"></div>
     <button class="refresh" type="button" id="refresh">Uppdatera</button>
-    <a class="refresh secondary" href="./fritids.html" style="text-decoration:none;text-align:center;width:max-content;min-width:110px;padding:9px 18px;font-size:13px">Fritids</a>
+    <a class="refresh secondary" href="./fritids.html" style="text-decoration:none;text-align:center;width:max-content;min-width:110px;padding:9px 18px;font-size:13px">Fritids</a>\n
+    <button class="refresh secondary" type="button" id="toggleRast" aria-expanded="false" aria-controls="rastView">Visa rastvärdsschema</button>
+    <section id="rastView" aria-label="Rastvärdsschema">
+      <div class="rast-head"><h2>Rastvärdsschema</h2><p>Välj dag för att se vem som ansvarar för respektive område</p></div>
+      <div class="rast-day-tabs" role="group" aria-label="Välj dag i rastvärdsschemat">
+        <button class="rast-day-tab" type="button" data-rast-day="1" aria-pressed="true">Mån</button>
+        <button class="rast-day-tab" type="button" data-rast-day="2" aria-pressed="false">Tis</button>
+        <button class="rast-day-tab" type="button" data-rast-day="3" aria-pressed="false">Ons</button>
+        <button class="rast-day-tab" type="button" data-rast-day="4" aria-pressed="false">Tor</button>
+        <button class="rast-day-tab" type="button" data-rast-day="5" aria-pressed="false">Fre</button>
+      </div>
+      <div class="rast-pass" aria-live="polite">
+        <h3>Första rastpasset · 09:30–09:50</h3>
+        <div class="rast-list" id="rastMorning"></div>
+        <div class="rast-count"><span>Antal unika rastvärdar</span><strong id="rastMorningCount">–</strong></div>
+      </div>
+      <div class="rast-pass" aria-live="polite">
+        <h3>Andra rastpasset · 10:45–11:15</h3>
+        <div class="rast-list" id="rastLate"></div>
+        <div class="rast-count"><span>Antal unika rastvärdar</span><strong id="rastLateCount">–</strong></div>
+      </div>
+      <p class="rast-note">Reserv räknas inte som en extra rastvärd. Personen täcker upp vid frånvaro.</p>
+    </section>
     <button class="install-cta" type="button" id="showInstallGuide">Spara sidan</button>
     <div class="credit">Skapad med <span class="heart" aria-hidden="true">♡︎</span> av Tony Ejremar, 2026</div>
     <div class="last-updated" id="lastUpdated">Senaste ändringen: hämtar datum…</div>
@@ -122,7 +165,73 @@
       if (typeof data?.name === "string") return [data.name];
       return [];
     }
-    async function update() {
+    // Rastvärdsschema – samma veckoschema på fritids- och mobilsidan.
+    const rastSchema = {
+      1: {
+        morning: { lead:"Lina", areas:[["Skolgården","Annica S., Ida"],["Snåret","Annica E."],["Skogen","Lisa"],["Fotbollsplan","Felipe · Reserv: Maryam"],["Linbanan","Maryam"]] },
+        late: { lead:"Lina, Malin", areas:[["Skolgården","Maryam"],["Snåret","Maryam"],["Skogen","Tony"],["Fotbollsplan","Felipe · Reserv: Maryam"],["Linbanan","Mahlin"]] }
+      },
+      2: {
+        morning: { lead:"Tony", areas:[["Skolgården","Annica S., Ida"],["Snåret","Ida"],["Skogen","Åsa I."],["Fotbollsplan","Felipe · Reserv: Maryam"],["Linbanan","Maryam"]] },
+        late: { lead:"Maryam, Malin", areas:[["Skolgården","Tony"],["Snåret","Tony"],["Skogen","Lisa"],["Fotbollsplan","Felipe · Reserv: Maryam"],["Linbanan","Bea"]] }
+      },
+      3: {
+        morning: { lead:"Lina", areas:[["Skolgården","Ida"],["Snåret","Annica S."],["Skogen","Annica E."],["Fotbollsplan","Felipe"],["Linbanan",""]] },
+        late: { lead:"Lina", areas:[["Skolgården","Lina"],["Snåret","Maryam"],["Skogen","Maryam"],["Fotbollsplan","Felipe · Reserv: Johan"],["Linbanan","Mahlin"]] }
+      },
+      4: {
+        morning: { lead:"Bea", areas:[["Skolgården","Annica S."],["Snåret","Ida"],["Skogen","Wafaa"],["Fotbollsplan","Johanna"],["Linbanan","Lisa"]] },
+        late: { lead:"Lina, Lotta", areas:[["Skolgården","Maryam"],["Snåret","Tony"],["Skogen","Tony"],["Fotbollsplan","Felipe · Reserv: Maryam"],["Linbanan","Mahlin"]] }
+      },
+      5: {
+        morning: { lead:"Maryam, Lina", areas:[["Skolgården","Annica S., Ida"],["Snåret","Wafaa"],["Skogen","Lisa, Mahlin"],["Fotbollsplan","Felipe · Reserv: Maryam"],["Linbanan","Tony"]] },
+        late: { lead:"Lina", areas:[["Skolgården","Maryam"],["Snåret","Tony"],["Skogen","Tony"],["Fotbollsplan","Felipe · Reserv: Maryam"],["Linbanan","Mahlin"]] }
+      }
+    };
+    function uniqueRastCount(pass) {
+      const people = new Set();
+      const addNames = value => String(value || "").split(",").map(name => name.trim()).filter(Boolean).forEach(name => people.add(name));
+      addNames(pass.lead);
+      pass.areas.forEach(([, assigned]) => {
+        const primary = String(assigned || "").split("· Reserv:")[0].trim();
+        addNames(primary);
+      });
+      return people.size;
+    }
+    function renderRastPass(targetId, countId, pass) {
+      const target = document.getElementById(targetId);
+      target.replaceChildren();
+      const rows = [["Rastaktiviteter / ansvariga", pass.lead], ...pass.areas];
+      rows.forEach(([place, people]) => {
+        const row = document.createElement("div");
+        row.className = "rast-row";
+        const placeEl = document.createElement("div");
+        placeEl.className = "rast-place";
+        placeEl.textContent = place;
+        const peopleEl = document.createElement("div");
+        peopleEl.className = "rast-people" + (people ? "" : " rast-empty");
+        peopleEl.textContent = people || "–";
+        row.append(placeEl, peopleEl);
+        target.append(row);
+      });
+      document.getElementById(countId).textContent = uniqueRastCount(pass);
+    }
+    function showRastDay(day) {
+      const data = rastSchema[day];
+      renderRastPass("rastMorning","rastMorningCount",data.morning);
+      renderRastPass("rastLate","rastLateCount",data.late);
+      document.querySelectorAll(".rast-day-tab").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.rastDay) === day)));
+    }
+    document.querySelectorAll(".rast-day-tab").forEach(button => button.addEventListener("click", () => showRastDay(Number(button.dataset.rastDay))));
+    showRastDay(parts.weekday >= 1 && parts.weekday <= 5 ? parts.weekday : 1);
+    const rastToggle = document.getElementById("toggleRast");
+    const rastView = document.getElementById("rastView");
+    rastToggle.addEventListener("click", () => {
+      const open = rastView.classList.toggle("open");
+      rastToggle.setAttribute("aria-expanded", String(open));
+      rastToggle.textContent = open ? "Dölj rastvärdsschema" : "Visa rastvärdsschema";
+      if (open) rastView.scrollIntoView({behavior:"smooth",block:"start"});
+    });\n\n    async function update() {
       statusEl.textContent = "";
       const formattedDate = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", weekday:"long", day:"numeric", month:"long" }).format(new Date());
       const dateParts = formattedDate.split(" ");
