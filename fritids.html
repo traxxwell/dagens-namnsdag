@@ -254,6 +254,13 @@
         late: { lead:"Lina", areas:[["Skolgården","Maryam"],["Snåret","Tony"],["Skogen","Tony"],["Fotbollsplan","Felipe · Reserv: Maryam"],["Linbanan","Mahlin"]], count:5 }
       }
     };
+    function uniqueRastCount(pass) {
+      const people = new Set();
+      const addNames = value => String(value || "").split(",").map(name => name.trim()).filter(Boolean).forEach(name => people.add(name));
+      addNames(pass.lead);
+      pass.areas.forEach(([, assigned]) => addNames(String(assigned || "").split("· Reserv:")[0].trim()));
+      return people.size;
+    }
     function renderRastPass(targetId, countId, pass) {
       const target = document.getElementById(targetId);
       target.replaceChildren();
@@ -265,7 +272,7 @@
       const leadNames = document.createElement("div");
       leadNames.className = "rast-people";
       leadNames.textContent = pass.lead || "–";
-      target.append(lead,);
+      target.append(lead);
       lead.append(leadLabel, leadNames);
       pass.areas.forEach(([place, people]) => {
         const row = document.createElement("div");
@@ -279,7 +286,7 @@
         row.append(placeEl, peopleEl);
         target.append(row);
       });
-      document.getElementById(countId).textContent = pass.count;
+      document.getElementById(countId).textContent = uniqueRastCount(pass);
     }
     function showRastDay(day) {
       const data = rastSchema[day];
