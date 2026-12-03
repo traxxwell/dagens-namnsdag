@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#001F3F">
+  <meta name="description" content="Aktivitetsbank för personalen på Tystberga fritids.">
+  <title>TYBO Aktivitetsbank – Tystberga Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#001F3F;--blue:#003366;--deep:#005B96;--steel:#6497B1;--pale:#B3CDE0;--ice:#EAF2F8}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;padding:max(22px,env(safe-area-inset-top)) 16px max(30px,env(safe-area-inset-bottom));background:var(--navy);color:var(--ice);font-family:"Quicksand",sans-serif}
+    main{width:min(100%,620px);margin:0 auto}
+    header{text-align:center;margin:4px 0 22px}
+    .brand{color:var(--pale);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+    h1{font-size:clamp(28px,7vw,38px);margin:8px 0 6px;line-height:1.1}
+    .intro{color:var(--pale);font-size:14px;line-height:1.55;max-width:470px;margin:0 auto}
+    .back{display:inline-block;margin:0 0 18px;color:var(--pale);font-size:13px;font-weight:700;text-decoration:none}
+    .search{width:100%;margin:0 0 12px;padding:14px 16px;border:1px solid #B3CDE066;border-radius:14px;background:var(--blue);color:var(--ice);font:600 15px "Quicksand",sans-serif;outline:none}
+    .search::placeholder{color:#B3CDE0AA}
+    .filters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}
+    .filters::-webkit-scrollbar{display:none}
+    .filter{flex:0 0 auto;border:1px solid #B3CDE055;border-radius:999px;padding:9px 13px;background:transparent;color:var(--pale);font:700 12px "Quicksand",sans-serif;cursor:pointer}
+    .filter[aria-pressed=true]{background:var(--pale);color:var(--navy);border-color:var(--pale)}
+    .count{color:var(--pale);font-size:11px;font-weight:700;margin:0 2px 10px;opacity:.8}
+    .activity-list{display:grid;gap:11px}
+    .activity{background:var(--blue);border:1px solid #6497B155;border-radius:17px;overflow:hidden}
+    .activity summary{list-style:none;cursor:pointer;padding:16px;display:flex;align-items:center;gap:12px}
+    .activity summary::-webkit-details-marker{display:none}
+    .number{width:32px;height:32px;flex:0 0 32px;border-radius:11px;background:var(--deep);display:grid;place-items:center;color:var(--ice);font-size:12px;font-weight:700}
+    .summary-text{min-width:0;flex:1}
+    .name{display:block;font-size:16px;font-weight:700;line-height:1.25}
+    .meta{display:block;color:var(--pale);font-size:11px;font-weight:600;margin-top:4px}
+    .chevron{color:var(--pale);font-size:18px;transition:transform .2s}
+    details[open] .chevron{transform:rotate(180deg)}
+    .details{padding:0 17px 17px 60px;color:var(--ice);font-size:13px;line-height:1.55}
+    .details p{margin:0 0 10px}
+    .details strong{color:var(--pale)}
+    .details ul,.details ol{margin:5px 0 10px;padding-left:18px}
+    .details li{margin:3px 0}
+    .empty{padding:22px;text-align:center;color:var(--pale);font-size:13px}
+    .credit{text-align:center;color:var(--pale);font-size:11px;font-weight:600;opacity:.6;margin:24px 0 0}
+    @media(prefers-reduced-motion:no-preference){.activity{animation:appear .25s ease-out both}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="./fritids.html">← Till TYBO Fritids</a>
+  <header>
+    <div class="brand">Tystberga skola</div>
+    <h1>Aktivitetsbanken</h1>
+    <p class="intro">Färdiga idéer och upplägg för fritids. Välj en kategori eller sök efter något som passar stunden.</p>
+  </header>
+  <input class="search" id="search" type="search" placeholder="Sök aktivitet…" aria-label="Sök aktivitet">
+  <nav class="filters" aria-label="Filtrera aktiviteter">
+    <button class="filter" data-category="Alla" aria-pressed="true">Alla</button>
+    <button class="filter" data-category="Skapande" aria-pressed="false">Skapande</button>
+    <button class="filter" data-category="Rörelse & idrott" aria-pressed="false">Rörelse & idrott</button>
+    <button class="filter" data-category="Samarbete" aria-pressed="false">Samarbete</button>
+    <button class="filter" data-category="Utomhus" aria-pressed="false">Utomhus</button>
+    <button class="filter" data-category="Spel & tävling" aria-pressed="false">Spel & tävling</button>
+    <button class="filter" data-category="Lugnare" aria-pressed="false">Lugnare</button>
+  </nav>
+  <p class="count" id="count" aria-live="polite">20 aktiviteter</p>
+  <section class="activity-list" id="activityList" aria-label="Aktiviteter"></section>
+  <p class="credit">TYBO · Tystberga Board</p>
+</main>
+<script>
+const activities=[
+{c:"Skapande",n:"Pappersbroar",t:"25 min · Smågrupper · Konstruktion",m:"A4-papper, tejp och några små föremål att testa med.",s:"Träna problemlösning, konstruktion och att testa idéer.",d:["Dela in eleverna i grupper om 2–4.","Ge varje grupp några papper och en kort bit tejp.","Bygg en bro mellan två böcker eller bordskanter.","Testa hur många sudd eller klossar bron klarar. Låt grupperna förbättra sina broar."]},
+{c:"Skapande",n:"Skapa en fantasivärld",t:"30–45 min · Enskilt eller grupp · Fantasi",m:"Stora papper, pennor, färg, kartong och återbruksmaterial.",s:"Ge utrymme för fantasi, berättande och skaparglädje.",d:["Börja med att hitta på en plats som inte finns på riktigt.","Rita eller bygg platsen med materialet.","Hitta på namn på platser, invånare och regler.","Låt den som vill presentera sin värld för gruppen."]},
+{c:"Skapande",n:"Torn av återbruk",t:"20–30 min · Smågrupper · Bygg",m:"Toarullar, kartongbitar, papper, tejp och saxar.",s:"Träna kreativitet, finmotorik och samarbete.",d:["Ge varje grupp samma mängd material.","Uppdraget är att bygga det högsta fristående tornet.","Tornet ska stå själv i tio sekunder.","Avsluta med att jämföra lösningar – inte bara höjd."]},
+{c:"Skapande",n:"Gemensam jättemålning",t:"30 min · Hel grupp · Bild",m:"Ett stort papper, vattenfärg eller tuschpennor.",s:"Skapa något tillsammans och öva på att bygga vidare på andras idéer.",d:["Lägg ut ett stort papper på ett bord eller golvet.","Alla börjar med en egen liten del av bilden.","Efter någon minut byter eleverna plats och fortsätter på någon annans del.","Fortsätt tills bilden känns färdig. Ge verket ett gemensamt namn."]},
+{c:"Skapande",n:"Designa ett bokmärke",t:"20 min · Enskilt · Pyssel",m:"Papper eller kartong, saxar, pennor och hålslagare. Snöre är valfritt.",s:"Träna formgivning, noggrannhet och kreativitet.",d:["Klipp ut en remsa av papper eller kartong.","Skapa ett tema – exempelvis sport, djur eller favoritfärger.","Dekorera båda sidorna och skriv eventuellt sitt namn.","Gör ett hål upptill och sätt dit ett snöre om ni vill."]},
+{c:"Rörelse & idrott",n:"Färgkull",t:"10–15 min · Hel grupp · Lek",m:"Färgade koner eller färgkort.",s:"Träna reaktionsförmåga, rörelse och uppmärksamhet.",d:["Bestäm ett område och utse en kullare.","Ledaren ropar en färg.","Alla ska ta sig till en kon eller markering med den färgen.","Den som blir kullad blir ny kullare. Anpassa ytan efter gruppen."]},
+{c:"Rörelse & idrott",n:"Ärtpåse-stafett",t:"15–20 min · Lag · Stafett",m:"Ärtpåsar och koner eller markeringar.",s:"Träna balans, koordination och laganda.",d:["Dela gruppen i lag med lika många deltagare.","Placera en vändpunkt en bit bort.","Första deltagaren går eller springer med en ärtpåse på huvudet till vändpunkten och tillbaka.","Lämna över ärtpåsen till nästa. Prova gärna att balansera på handen eller axeln också."]},
+{c:"Rörelse & idrott",n:"Prickskytte med boll",t:"15–20 min · Enskilt eller lag · Boll",m:"Mjuka bollar, hinkar eller koner.",s:"Träna koordination, avståndsbedömning och turtagning.",d:["Ställ upp hinkar eller koner på olika avstånd.","Ge varje deltagare tre försök.","Kom överens om poäng för olika svårighetsgrader.","Räkna individuellt eller samla lagpoäng. Använd mjuka bollar och tydlig kastlinje."]},
+{c:"Rörelse & idrott",n:"Spegeln",t:"10 min · Par · Rörelse",m:"Inget material behövs.",s:"Träna kroppskontroll, koncentration och samspel.",d:["Dela in eleverna två och två och låt dem stå mittemot varandra.","En person gör långsamma rörelser och den andra härmar som en spegel.","Byt ledare efter en minut.","Testa rörelser med armar, ben och hela kroppen."]},
+{c:"Rörelse & idrott",n:"Musikstopp",t:"10–15 min · Hel grupp · Dans",m:"Musik och högtalare.",s:"Träna rytm, kroppsuppfattning och impulskontroll.",d:["Sätt på musik och låt alla röra sig fritt på en bestämd yta.","Pausa musiken med jämna mellanrum.","När musiken stannar fryser alla i den position de är i.","Variera genom att ropa en rörelse eller en känsla som statyn ska visa. Ingen åker ut."]},
+{c:"Samarbete",n:"Bygg utan att prata",t:"15–20 min · Smågrupper · Samarbete",m:"Byggklossar eller annat enkelt byggmaterial.",s:"Öva kommunikation utan tal, planering och samarbete.",d:["Dela in eleverna i grupper om 3–4.","Ge alla samma sorts byggmaterial.","Gruppen ska bygga ett gemensamt bygge utan att prata.","Efteråt får gruppen berätta hur de kommunicerade och löste uppgiften."]},
+{c:"Samarbete",n:"Över floden",t:"15–20 min · Lag · Problemlösning",m:"Pappersark eller gymnastikplattor som öar.",s:"Träna planering, hänsyn och gemensam problemlösning.",d:["Markera två stränder med ett lagom avstånd emellan.","Ge laget ett begränsat antal öar – papper eller plattor.","Alla ska ta sig över utan att nudda floden.","Om en ö lämnas obemannad eller någon nuddar golvet börjar laget om. Anpassa svårigheten."]},
+{c:"Samarbete",n:"Rita tillsammans",t:"15 min · Par · Kommunikation",m:"Papper och pennor.",s:"Öva på att lyssna, beskriva och samarbeta.",d:["Eleverna sitter rygg mot rygg eller med en skärm mellan sig.","Den ena beskriver en enkel bild utan att visa den.","Den andra försöker rita efter beskrivningen.","Jämför bilderna och byt roller. Fokusera på hur instruktionerna fungerade."]},
+{c:"Samarbete",n:"Knuten",t:"10–15 min · Grupp · Samarbetslek",m:"Inget material behövs.",s:"Träna kommunikation, tålamod och gemensamma strategier.",d:["Stå i en liten ring med lagom avstånd.","Alla sträcker fram händerna och tar tag i två olika personers händer – inte personen bredvid.","Gruppen försöker reda ut knuten utan att släppa händerna.","Avbryt eller gör om ifall det blir obekvämt. Beröring ska alltid vara frivillig."]},
+{c:"Utomhus",n:"Naturbingo",t:"20–30 min · Smågrupper · Upptäck",m:"Bingobrickor med saker att hitta i naturen och pennor.",s:"Träna uppmärksamhet, naturkunskap och samarbete.",d:["Gör brickor med exempelvis ett löv, en kotte, något mjukt och något som doftar.","Gå ut i ett avgränsat område.","Eleverna letar efter sådant som passar rutorna och kryssar när de hittar det.","Titta, lukta och undersök varsamt – plocka inte levande växter eller djur."]},
+{c:"Utomhus",n:"Skattjakt med ledtrådar",t:"20–30 min · Lag · Klurigheter",m:"Förberedda ledtrådar och en liten gemensam skatt, exempelvis ett meddelande.",s:"Träna läsförståelse, logiskt tänkande och samarbete.",d:["Göm 4–6 ledtrådar på en tydligt avgränsad plats.","Dela in eleverna i små lag och ge första ledtråden.","Varje ledtråd leder vidare till nästa plats.","Låt skatten vara något gruppen får dela, exempelvis ett roligt uppdrag eller en gåta."]},
+{c:"Utomhus",n:"Naturens konstverk",t:"20 min · Par eller smågrupp · Skapande",m:"Inget material behövs, eventuellt en kamera eller surfplatta.",s:"Upptäcka former, färger och mönster i närmiljön.",d:["Gå ut och leta efter naturmaterial som redan ligger på marken.","Skapa ett mönster, en figur eller ett konstverk på marken.","Låt andra gissa vad konstverket föreställer.","Lämna platsen som ni fann den och fotografera gärna verket."]},
+{c:"Spel & tävling",n:"Rita och gissa",t:"15–25 min · Lag · Gissningslek",m:"Whiteboard eller stort papper och pennor.",s:"Träna fantasi, bildtolkning och samarbete.",d:["Dela in gruppen i två lag.","En deltagare får ett ord eller en enkel sak att rita – utan bokstäver eller siffror.","Det egna laget gissar inom en minut.","Byt ritare och låt båda lagen få lika många omgångar."]},
+{c:"Spel & tävling",n:"Sant eller falskt – hörnleken",t:"10–15 min · Hel grupp · Quiz",m:"Två skyltar eller hörn märkta SANT och FALSKT.",s:"Träna kunskap, resonemang och att våga ta ställning.",d:["Markera två platser i rummet: Sant och Falskt.","Läs upp ett påstående som gruppen får fundera på.","Eleverna går till det hörn de tror stämmer.","Avslöja svaret och låt någon förklara hur de tänkte. Använd gärna roliga blandade påståenden."]},
+{c:"Spel & tävling",n:"Minnesbrickan",t:"10–15 min · Smågrupper · Minne",m:"En bricka och 10–15 små föremål samt en duk.",s:"Träna minne, koncentration och observationsförmåga.",d:["Lägg ut ett antal föremål på en bricka.","Låt gruppen titta i 30 sekunder.","Täck över brickan och be eleverna skriva eller säga vilka saker de minns.","Variera genom att ta bort ett föremål och låta gruppen lista ut vad som saknas."]},
+{c:"Lugnare",n:"Berättelse på tur",t:"10–20 min · Liten eller stor grupp · Berätta",m:"Eventuellt en bild eller ett föremål som inspiration.",s:"Träna fantasi, språk och att lyssna på varandra.",d:["Börja med en mening, exempelvis ”En morgon låg det ett mystiskt paket på skolgården…”.","Nästa person fortsätter med en mening.","Fortsätt laget runt tills berättelsen får ett slut.","Låt det vara okej att passa om någon inte vill prata."]},
+{c:"Lugnare",n:"Rita till musik",t:"15–20 min · Enskilt · Avslappning",m:"Papper, färgpennor och lugn musik.",s:"Skapa återhämtning och ge utrymme för eget uttryck.",d:["Dela ut papper och pennor.","Sätt på lugn musik utan att ge ett bestämt motiv.","Uppmuntra eleverna att rita linjer, former och färger som musiken får dem att tänka på.","Den som vill kan berätta om sin bild. Det finns inget rätt eller fel."]}
+];
+let selected="Alla";
+const list=document.getElementById("activityList"),search=document.getElementById("search"),count=document.getElementById("count");
+function render(){
+ const q=search.value.trim().toLocaleLowerCase("sv");
+ const shown=activities.filter(a=>(selected==="Alla"||a.c===selected)&&[a.n,a.c,a.t,a.m,a.s,...a.d].join(" ").toLocaleLowerCase("sv").includes(q));
+ list.replaceChildren();
+ count.textContent=shown.length+" av "+activities.length+" aktiviteter";
+ if(!shown.length){const p=document.createElement("p");p.className="empty";p.textContent="Inga aktiviteter hittades. Prova ett annat sökord.";list.append(p);return;}
+ shown.forEach((a,i)=>{
+  const details=document.createElement("details");details.className="activity";
+  const summary=document.createElement("summary");
+  const number=document.createElement("span");number.className="number";number.textContent=String(activities.indexOf(a)+1).padStart(2,"0");
+  const text=document.createElement("span");text.className="summary-text";
+  const name=document.createElement("span");name.className="name";name.textContent=a.n;
+  const meta=document.createElement("span");meta.className="meta";meta.textContent=a.t+" · "+a.c;
+  text.append(name,meta);
+  const arrow=document.createElement("span");arrow.className="chevron";arrow.textContent="⌄";arrow.setAttribute("aria-hidden","true");
+  summary.append(number,text,arrow);
+  const body=document.createElement("div");body.className="details";
+  const material=document.createElement("p");const mstrong=document.createElement("strong");mstrong.textContent="Material: ";material.append(mstrong,document.createTextNode(a.m));
+  const purpose=document.createElement("p");const pstrong=document.createElement("strong");pstrong.textContent="Syfte: ";purpose.append(pstrong,document.createTextNode(a.s));
+  const heading=document.createElement("p");const hstrong=document.createElement("strong");hstrong.textContent="Gör så här:";heading.append(hstrong);
+  const steps=document.createElement("ol");a.d.forEach(step=>{const li=document.createElement("li");li.textContent=step;steps.append(li)});
+  body.append(material,purpose,heading,steps);details.append(summary,body);list.append(details);
+ });
+}
+document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{selected=button.dataset.category;document.querySelectorAll(".filter").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));render()}));
+search.addEventListener("input",render);render();
+</script>
+</body>
+</html>
