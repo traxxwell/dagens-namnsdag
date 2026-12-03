@@ -21,7 +21,12 @@
     .day { background:color-mix(in srgb,var(--day-text) 10%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); border-radius:20px; padding:18px 20px; margin-top:12px; position:relative; overflow:hidden; transition:filter .2s ease,opacity .2s ease; }
     .day.passed { filter:grayscale(.45); opacity:.62; }
     .day:after { content:""; position:absolute; bottom:0; left:0; right:0; height:4px; background:var(--day-primary); }
+    .day-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .weekday { font-size:15px; font-weight:700; letter-spacing:.04em; opacity:.85; }
+    .day-toggle { flex:0 0 auto; border:0; padding:2px 4px; background:transparent; color:var(--day-text); font:700 21px/1 "Quicksand",sans-serif; cursor:pointer; }
+    .day-toggle[hidden] { display:none; }
+    .day-toggle:focus-visible { outline:2px solid var(--day-primary); outline-offset:3px; border-radius:6px; }
+    .day.collapsed .day-details { display:none; }
     .meal { margin-top:7px; font-size:16px; font-weight:600; line-height:1.35; overflow-wrap:anywhere; }
     .accessories { margin-top:10px; padding-top:9px; border-top:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); font-size:13px; font-weight:500; line-height:1.4; opacity:.72; overflow-wrap:anywhere; }
     .status { margin:18px 0; text-align:center; font-size:13px; font-weight:600; opacity:.65; }
@@ -90,20 +95,38 @@
       document.querySelectorAll(".day[data-meal-date]").forEach(article => {
         const [year, month, day] = article.dataset.mealDate.split("-").map(Number);
         const mealDate = new Date(year, month - 1, day);
-        const passed = mealDate < today || (mealDate.getTime() === today.getTime() && now.getHours() >= 13);
+        const passed = mealDate < today || (mealDate.getTime() === today.getTime() && (now.getHours() > 13 || (now.getHours() === 13 && now.getMinutes() >= 0)));
+        const wasPassed = article.classList.contains("passed");
+        const toggle = article.querySelector(".day-toggle");
         article.classList.toggle("passed", passed);
+        if (toggle) {
+          toggle.hidden = !passed;
+          if (passed && !wasPassed) {
+            article.classList.add("collapsed");
+            toggle.textContent = "⌄";
+            toggle.setAttribute("aria-expanded", "false");
+          } else if (!passed) {
+            article.classList.remove("collapsed");
+            toggle.textContent = "";
+            toggle.setAttribute("aria-expanded", "true");
+          }
+        }
         if (passed) article.setAttribute("aria-label", article.dataset.weekday + " – passerad lunch");
         else article.removeAttribute("aria-label");
       });
     }
-    // Refresh the passed-day state once at the next local midnight.
-    function scheduleMidnightUpdate() {
+
+    // Uppdatera automatiskt när lunchen passerar kl. 13.00 och vid midnatt.
+    function schedulePassedDayUpdate() {
       const now = new Date();
-      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const todayAtLunchEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 0, 0, 0);
+      const nextUpdate = now < todayAtLunchEnd
+        ? todayAtLunchEnd
+        : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
       setTimeout(() => {
         updatePassedDays();
-        scheduleMidnightUpdate();
-      }, nextMidnight.getTime() - now.getTime());
+        schedulePassedDayUpdate();
+      }, Math.max(1000, nextUpdate.getTime() - now.getTime()));
     }
 
     fetch("./weeklymeal.json?t=" + Date.now(), { cache:"no-store" })
@@ -118,28 +141,47 @@
           article.className = "day";
           article.dataset.mealDate = [mealDate.getFullYear(), String(mealDate.getMonth() + 1).padStart(2, "0"), String(mealDate.getDate()).padStart(2, "0")].join("-");
           article.dataset.weekday = item.weekday;
+          const heading = document.createElement("div");
+          heading.className = "day-heading";
           const weekday = document.createElement("div");
           weekday.className = "weekday";
           weekday.textContent = item.weekday + (item.date ? " " + formatDate(item.date) : "");
+          const toggle = document.createElement("button");
+          toggle.className = "day-toggle";
+          toggle.type = "button";
+          toggle.hidden = true;
+          toggle.setAttribute("aria-label", "Visa lunchen");
+          toggle.setAttribute("aria-expanded", "true");
+          toggle.addEventListener("click", () => {
+            const collapsed = article.classList.toggle("collapsed");
+            toggle.textContent = collapsed ? "⌄" : "⌃";
+            toggle.setAttribute("aria-expanded", String(!collapsed));
+            toggle.setAttribute("aria-label", collapsed ? "Visa lunchen" : "Dölj lunchen");
+          });
+          heading.append(weekday, toggle);
+
+          const details = document.createElement("div");
+          details.className = "day-details";
           const meal = document.createElement("div");
           meal.className = "meal";
           meal.textContent = item.meal;
-          article.append(weekday, meal);
+          details.appendChild(meal);
 
-          // Show the day's accessories in the same card, separated from the dish.
+          // Visa tillbehören i samma kort, avskilda från maträtten.
           if (item.accessories) {
             const accessories = document.createElement("div");
             accessories.className = "accessories";
             const accessoriesLabel = document.createElement("strong");
             accessoriesLabel.textContent = "Serveras med: ";
             accessories.append(accessoriesLabel, document.createTextNode(item.accessories));
-            article.appendChild(accessories);
+            details.appendChild(accessories);
           }
+          article.append(heading, details);
           daysEl.appendChild(article);
         });
         statusEl.textContent = "";
         updatePassedDays();
-        scheduleMidnightUpdate();
+        schedulePassedDayUpdate();
       })
       .catch(() => { statusEl.textContent = "Veckans matsedel är inte publicerad ännu. Försök igen senare."; });
   </script>
