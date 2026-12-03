@@ -288,15 +288,19 @@
 
     function parseWeekLunchDate(value) {
       const text = String(value || "").trim().toLowerCase();
-      let match = text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+      let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (match) return new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
-      match = text.match(/^(\\d{1,2})[./-](\\d{1,2})(?:[./-](\\d{4}))?/);
+      match = text.match(/^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{4}))?/);
       if (match) return new Date(Number(match[3] || new Date().getFullYear()),Number(match[2])-1,Number(match[1]));
       return null;
     }
     function formatWeekLunchDate(value) {
       const date = parseWeekLunchDate(value);
-      return date ? new Intl.DateTimeFormat("sv-SE",{day:"numeric",month:"long"}).format(date) : (value || "");
+      if (!date) return value || "";
+      const formatted = new Intl.DateTimeFormat("sv-SE",{
+        weekday:"long",day:"numeric",month:"long"
+      }).format(date);
+      return formatted.charAt(0).toLocaleUpperCase("sv-SE") + formatted.slice(1);
     }
     function showWeekLunchAccessories(target,value) {
       target.replaceChildren();
