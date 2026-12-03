@@ -32,6 +32,7 @@
     .status { margin-top:16px; min-height:18px; text-align:center; font-size:12px; font-weight:600; opacity:.55; }
     .refresh { display:block; margin:14px auto 0; border:0; border-radius:999px; padding:11px 18px; background:var(--day-primary); color:var(--day-background); font:700 14px "Quicksand",sans-serif; cursor:pointer; }
     .refresh.secondary { margin-top:10px; background:transparent; color:var(--day-text); border:1px solid color-mix(in srgb, var(--day-text) 45%, transparent); }
+    .lunch-week-toggle { width:100%; }
     .credit { margin:16px auto 0; text-align:center; font-size:12px; font-weight:600; opacity:.55; }
     .credit .heart { color:inherit; font-family:inherit; font-size:1em; font-weight:400; }
     .last-updated { margin:5px auto 0; text-align:center; font-size:11px; font-weight:500; opacity:.42; }
@@ -109,9 +110,7 @@
       <div class="value meal" id="meal">Hämtar…</div>
       <div class="accessories" id="accessories" hidden></div>
     </section>
-    <a class="refresh secondary" href="./veckans-lunch.html" style="text-decoration:none;text-align:center">Visa veckans lunch</a>
-
-    <button class="refresh secondary" type="button" id="toggleLunchWeek" aria-expanded="false" aria-controls="lunchWeekView">Visa veckans lunch</button>
+    <button class="refresh secondary lunch-week-toggle" type="button" id="toggleLunchWeek" aria-expanded="false" aria-controls="lunchWeekView">Visa veckans lunch</button>
     <section id="lunchWeekView" aria-label="Veckans lunch">
       <div class="lunch-week-head"><h2>Veckans lunch</h2><p id="lunchWeekLabel">Vecka …</p></div>
       <div class="lunch-day-tabs" role="group" aria-label="Välj veckodag">
