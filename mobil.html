@@ -499,9 +499,11 @@
         const date = commits?.[0]?.commit?.committer?.date || commits?.[0]?.commit?.author?.date;
         if (!date) throw new Error("No commit date");
         const formatted = new Intl.DateTimeFormat("sv-SE", {
-          day: "numeric", month: "long", year: "numeric"
+          timeZone: "Europe/Stockholm",
+          day: "numeric", month: "long", year: "numeric",
+          hour: "2-digit", minute: "2-digit"
         }).format(new Date(date));
-        updatedEl.textContent = "Senaste ändringen: " + formatted;
+        updatedEl.textContent = "Senaste ändringen: " + formatted.replace(" kl.", " kl.");
       } catch (error) {
         updatedEl.textContent = "Senaste ändringen: kunde inte hämtas";
       }
