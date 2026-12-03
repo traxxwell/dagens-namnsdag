@@ -93,7 +93,8 @@
     <a class="refresh secondary" href="./veckans-lunch.html" style="text-decoration:none;text-align:center">Visa veckans lunch</a>
     <div class="status" id="status"></div>
     <button class="refresh" type="button" id="refresh">Uppdatera</button>
-    <a class="refresh secondary" href="./fritids.html" style="text-decoration:none;text-align:center;width:max-content;min-width:110px;padding:9px 18px;font-size:13px">Fritids</a>\n
+    <a class="refresh secondary" href="./fritids.html" style="text-decoration:none;text-align:center;width:max-content;min-width:110px;padding:9px 18px;font-size:13px">Fritids</a>
+
     <button class="refresh secondary" type="button" id="toggleRast" aria-expanded="false" aria-controls="rastView">Visa rastvärdsschema</button>
     <section id="rastView" aria-label="Rastvärdsschema">
       <div class="rast-head"><h2>Rastvärdsschema</h2><p>Välj dag för att se vem som ansvarar för respektive område</p></div>
@@ -231,7 +232,9 @@
       rastToggle.setAttribute("aria-expanded", String(open));
       rastToggle.textContent = open ? "Dölj rastvärdsschema" : "Visa rastvärdsschema";
       if (open) rastView.scrollIntoView({behavior:"smooth",block:"start"});
-    });\n\n    async function update() {
+    });
+
+    async function update() {
       statusEl.textContent = "";
       const formattedDate = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", weekday:"long", day:"numeric", month:"long" }).format(new Date());
       const dateParts = formattedDate.split(" ");
