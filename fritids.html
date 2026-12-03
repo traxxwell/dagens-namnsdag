@@ -127,7 +127,9 @@
 
     function swedishDateParts() {
       const now = new Date();
-      const weekday = Number(new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Stockholm",weekday:"u-numeric"}).format(now));
+      const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Stockholm",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+      const get = type => Number(parts.find(part => part.type === type).value);
+      const weekday = new Date(Date.UTC(get("year"),get("month")-1,get("day"))).getUTCDay() || 7;
       const date = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Stockholm",weekday:"long",day:"numeric",month:"long"}).format(now);
       return {weekday, date:date.charAt(0).toLocaleUpperCase("sv-SE")+date.slice(1)};
     }
@@ -160,7 +162,9 @@
     }
     const parts = swedishDateParts();
     const todayDate = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Stockholm",day:"numeric",month:"long",year:"numeric"}).format(new Date());
-    const week = isoWeekNumber(new Date());
+    const swedishDate = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Stockholm",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const partValue = type => Number(swedishDate.find(part => part.type === type).value);
+    const week = isoWeekNumber(new Date(Date.UTC(partValue("year"),partValue("month")-1,partValue("day"))));
     document.getElementById("dateLine").textContent = parts.date + "  •  Vecka " + week;
     document.getElementById("weekLabel").textContent = "Vecka " + week + " · Planering till vecka 51";
     if (parts.weekday >= 1 && parts.weekday <= 5) {
