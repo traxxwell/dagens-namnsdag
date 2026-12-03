@@ -52,6 +52,25 @@
     .guide-link-row button { border:0; border-radius:10px; padding:10px 12px; background:var(--day-primary); color:var(--day-background); font:700 13px "Quicksand",sans-serif; cursor:pointer; }
     .copy-status { min-height:18px; margin:8px 0 0; font-size:12px; font-weight:700; }
 
+
+    /* Veckans lunch */
+    #lunchWeekView { display:none; margin-top:17px; }
+    #lunchWeekView.open { display:block; }
+    .lunch-week-head { margin:0 0 12px; text-align:center; }
+    .lunch-week-head h2 { margin:0 0 4px; font-size:22px; }
+    .lunch-week-head p { margin:0; color:var(--day-text); font-size:12px; font-weight:600; opacity:.8; }
+    .lunch-day-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:14px 0 12px; }
+    .lunch-day-tab { min-width:0; border:1px solid color-mix(in srgb,var(--day-text) 35%,transparent); border-radius:12px; padding:11px 2px; background:color-mix(in srgb,var(--day-text) 8%,var(--day-background)); color:var(--day-text); font:700 12px "Quicksand",sans-serif; cursor:pointer; }
+    .lunch-day-tab[aria-pressed="true"] { background:var(--day-primary); color:var(--day-background); border-color:var(--day-primary); }
+    .lunch-day-tab:disabled { opacity:.3; cursor:default; }
+    .lunch-week-card { background:color-mix(in srgb,var(--day-text) 10%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); border-radius:20px; padding:19px 16px 22px; position:relative; overflow:hidden; }
+    .lunch-week-card:after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--day-primary); }
+    .lunch-week-card h3 { margin:0 0 6px; text-align:center; font-size:20px; }
+    .lunch-week-date { margin-bottom:14px; text-align:center; font-size:12px; font-weight:600; opacity:.65; }
+    .lunch-week-meal { font-size:18px; line-height:1.4; font-weight:700; text-align:center; overflow-wrap:anywhere; }
+    .lunch-week-accessories { margin-top:12px; padding-top:10px; border-top:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); font-size:13px; line-height:1.45; text-align:center; opacity:.8; }
+    .lunch-week-accessories strong { font-weight:700; }
+
     /* Rastvärdsschema */
     #rastView { display:none; margin-top:17px; }
     #rastView.open { display:block; }
@@ -91,6 +110,25 @@
       <div class="accessories" id="accessories" hidden></div>
     </section>
     <a class="refresh secondary" href="./veckans-lunch.html" style="text-decoration:none;text-align:center">Visa veckans lunch</a>
+
+    <button class="refresh secondary" type="button" id="toggleLunchWeek" aria-expanded="false" aria-controls="lunchWeekView">Visa veckans lunch</button>
+    <section id="lunchWeekView" aria-label="Veckans lunch">
+      <div class="lunch-week-head"><h2>Veckans lunch</h2><p id="lunchWeekLabel">Vecka …</p></div>
+      <div class="lunch-day-tabs" role="group" aria-label="Välj veckodag">
+        <button class="lunch-day-tab" type="button" data-lunch-day="0" aria-pressed="true">Mån</button>
+        <button class="lunch-day-tab" type="button" data-lunch-day="1" aria-pressed="false">Tis</button>
+        <button class="lunch-day-tab" type="button" data-lunch-day="2" aria-pressed="false">Ons</button>
+        <button class="lunch-day-tab" type="button" data-lunch-day="3" aria-pressed="false">Tor</button>
+        <button class="lunch-day-tab" type="button" data-lunch-day="4" aria-pressed="false">Fre</button>
+      </div>
+      <div class="lunch-week-card" aria-live="polite">
+        <h3 id="lunchSelectedDay">Måndag</h3>
+        <div class="lunch-week-date" id="lunchSelectedDate"></div>
+        <div class="lunch-week-meal" id="lunchSelectedMeal">Hämtar veckans matsedel…</div>
+        <div class="lunch-week-accessories" id="lunchSelectedAccessories" hidden></div>
+      </div>
+    </section>
+
     <div class="status" id="status"></div>
     <button class="refresh" type="button" id="refresh">Uppdatera</button>
     <a class="refresh secondary" href="./fritids.html" style="text-decoration:none;text-align:center;width:max-content;min-width:110px;padding:9px 18px;font-size:13px">Fritids</a>
@@ -236,6 +274,88 @@
       if (open) rastView.scrollIntoView({behavior:"smooth",block:"start"});
     });
 
+
+    // Veckans lunch visas på samma sätt som veckans aktiviteter på fritidssidan.
+    const lunchWeekNames = ["Måndag","Tisdag","Onsdag","Torsdag","Fredag"];
+    const lunchWeekKeys = ["måndag","tisdag","onsdag","torsdag","fredag"];
+    const lunchWeekTabs = [...document.querySelectorAll(".lunch-day-tab")];
+    const lunchWeekView = document.getElementById("lunchWeekView");
+    const lunchWeekToggle = document.getElementById("toggleLunchWeek");
+    const lunchWeekData = Array(5).fill(null);
+    const lunchSelectedDayEl = document.getElementById("lunchSelectedDay");
+    const lunchSelectedDateEl = document.getElementById("lunchSelectedDate");
+    const lunchSelectedMealEl = document.getElementById("lunchSelectedMeal");
+    const lunchSelectedAccessoriesEl = document.getElementById("lunchSelectedAccessories");
+
+    function parseWeekLunchDate(value) {
+      const text = String(value || "").trim().toLowerCase();
+      let match = text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+      if (match) return new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
+      match = text.match(/^(\\d{1,2})[./-](\\d{1,2})(?:[./-](\\d{4}))?/);
+      if (match) return new Date(Number(match[3] || new Date().getFullYear()),Number(match[2])-1,Number(match[1]));
+      return null;
+    }
+    function formatWeekLunchDate(value) {
+      const date = parseWeekLunchDate(value);
+      return date ? new Intl.DateTimeFormat("sv-SE",{day:"numeric",month:"long"}).format(date) : (value || "");
+    }
+    function showWeekLunchAccessories(target,value) {
+      target.replaceChildren();
+      if (!value) { target.hidden = true; return; }
+      const label = document.createElement("strong");
+      label.textContent = "Serveras med: ";
+      target.append(label,document.createTextNode(value));
+      target.hidden = false;
+    }
+    function showWeekLunchDay(index) {
+      const item = lunchWeekData[index];
+      lunchSelectedDayEl.textContent = lunchWeekNames[index];
+      lunchWeekTabs.forEach((button,i) => button.setAttribute("aria-pressed",String(i === index)));
+      if (!item) {
+        lunchSelectedDateEl.textContent = "";
+        lunchSelectedMealEl.textContent = "Ingen lunchinformation publicerad.";
+        showWeekLunchAccessories(lunchSelectedAccessoriesEl,"");
+        return;
+      }
+      lunchSelectedDateEl.textContent = formatWeekLunchDate(item.date);
+      lunchSelectedMealEl.textContent = item.meal || "Ingen lunchinformation publicerad.";
+      showWeekLunchAccessories(lunchSelectedAccessoriesEl,item.accessories || "");
+    }
+    lunchWeekTabs.forEach(button => button.addEventListener("click",() => showWeekLunchDay(Number(button.dataset.lunchDay))));
+    lunchWeekToggle.addEventListener("click",() => {
+      const open = lunchWeekView.classList.toggle("open");
+      lunchWeekToggle.setAttribute("aria-expanded",String(open));
+      lunchWeekToggle.textContent = open ? "Dölj veckans lunch" : "Visa veckans lunch";
+      if (open) lunchWeekView.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    async function loadWeekLunch() {
+      try {
+        const response = await fetch("./weeklymeal.json?t=" + Date.now(),{cache:"no-store"});
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        if (!Array.isArray(data.meals) || !data.meals.length) throw new Error("Ingen veckomatsedel");
+        data.meals.forEach((item,index) => {
+          let day = lunchWeekKeys.indexOf(String(item.weekday || "").toLowerCase());
+          if (day < 0) {
+            const date = parseWeekLunchDate(item.date);
+            day = date ? (date.getDay()+6)%7 : index;
+          }
+          if (day >= 0 && day < 5) lunchWeekData[day] = item;
+        });
+        lunchWeekTabs.forEach((button,index) => button.disabled = !lunchWeekData[index]);
+        const todayName = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Stockholm",weekday:"long"}).format(new Date()).toLowerCase();
+        const todayIndex = lunchWeekKeys.indexOf(todayName);
+        const firstAvailable = lunchWeekData.findIndex(Boolean);
+        const selected = todayIndex >= 0 && lunchWeekData[todayIndex] ? todayIndex : Math.max(0,firstAvailable);
+        showWeekLunchDay(selected);
+        document.getElementById("lunchWeekLabel").textContent = "Vecka " + weekNumberEl.textContent.replace("Vecka ","");
+      } catch (error) {
+        lunchSelectedMealEl.textContent = "Veckans matsedel kunde inte hämtas just nu.";
+        lunchWeekTabs.forEach(button => button.disabled = true);
+        console.error("Kunde inte läsa weeklymeal.json:",error);
+      }
+    }
+
     async function update() {
       statusEl.textContent = "";
       const formattedDate = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", weekday:"long", day:"numeric", month:"long" }).format(new Date());
@@ -272,6 +392,7 @@
           .catch(() => { accessoriesEl.hidden = true; })
       ];
       await Promise.all(tasks);
+      await loadWeekLunch();
       statusEl.textContent = "Senast kontrollerad " + new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", hour:"2-digit", minute:"2-digit" }).format(new Date());
     }
     function scheduleMidnightUpdate() {
