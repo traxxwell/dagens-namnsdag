@@ -23,7 +23,9 @@
     .day:after { content:""; position:absolute; bottom:0; left:0; right:0; height:4px; background:var(--day-primary); }
     .day-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .weekday { font-size:15px; font-weight:700; letter-spacing:.04em; opacity:.85; }
-    .day-toggle { flex:0 0 auto; border:0; padding:2px 4px; background:transparent; color:var(--day-text); font:700 21px/1 "Quicksand",sans-serif; cursor:pointer; }
+    .day-toggle { flex:0 0 32px; width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; padding:0; background:color-mix(in srgb,var(--day-text) 10%,transparent); color:var(--day-text); cursor:pointer; }
+    .day-toggle::before { content:""; width:9px; height:9px; border-right:2.5px solid currentColor; border-bottom:2.5px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .18s ease; }
+    .day:not(.collapsed) .day-toggle::before { transform:translateY(2px) rotate(225deg); }
     .day-toggle[hidden] { display:none; }
     .day-toggle:focus-visible { outline:2px solid var(--day-primary); outline-offset:3px; border-radius:6px; }
     .day.collapsed .day-details { display:none; }
@@ -151,10 +153,9 @@
           toggle.type = "button";
           toggle.hidden = true;
           toggle.setAttribute("aria-label", "Visa lunchen");
-          toggle.setAttribute("aria-expanded", "true");
+          toggle.setAttribute("aria-expanded", "false");
           toggle.addEventListener("click", () => {
             const collapsed = article.classList.toggle("collapsed");
-            toggle.textContent = collapsed ? "⌄" : "⌃";
             toggle.setAttribute("aria-expanded", String(!collapsed));
             toggle.setAttribute("aria-label", collapsed ? "Visa lunchen" : "Dölj lunchen");
           });
