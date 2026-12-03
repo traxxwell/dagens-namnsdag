@@ -36,7 +36,6 @@
     }
     .card:after { content:""; position:absolute; left:0; right:0; bottom:0; height:5px; background:var(--steel); }
     .eyebrow { color:var(--pale); font-size:11px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
-    .day-title { margin:9px 0 18px; font-size:27px; font-weight:700; }
     .activities { display:grid; gap:11px; }
     .activity {
       padding:15px 16px; border-radius:16px; background:#005B96; color:var(--ice);
@@ -84,7 +83,6 @@
 
     <section class="card" aria-live="polite">
       <div class="eyebrow">Dagens aktiviteter</div>
-      <div class="day-title" id="todayName">Hämtar…</div>
       <div class="activities" id="todayActivities"></div>
     </section>
 
@@ -168,11 +166,9 @@
     document.getElementById("dateLine").textContent = parts.date + "  •  Vecka " + week;
     document.getElementById("weekLabel").textContent = "Vecka " + week + " · Planering till vecka 51";
     if (parts.weekday >= 1 && parts.weekday <= 5) {
-      document.getElementById("todayName").textContent = dayNames[parts.weekday];
       renderActivities(document.getElementById("todayActivities"), activities[parts.weekday], "Inga aktiviteter är angivna för den här dagen.");
       showDay(parts.weekday);
     } else {
-      document.getElementById("todayName").textContent = parts.weekday === 6 ? "Lördag" : "Söndag";
       renderActivities(document.getElementById("todayActivities"), [], "Fritidsaktiviteterna visas måndag till fredag.");
       showDay(1);
     }
