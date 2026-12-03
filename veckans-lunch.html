@@ -73,7 +73,6 @@
   </main>
   <script src="./theme.js"></script>
   <script>
-    const daysEl = document.getElementById("days");
     const statusEl = document.getElementById("status");
     const titleEl = document.getElementById("title");
 
@@ -208,10 +207,11 @@
         showLunchDay(initialDay >= 0 ? initialDay : 0);
         statusEl.textContent = "";
       })
-      .catch(() => {
+      .catch(error => {
         tabs.forEach(button => button.disabled = true);
-        dishEl.textContent = "Veckans matsedel är inte publicerad ännu.";
-        statusEl.textContent = "Försök igen senare.";
+        dishEl.textContent = "Veckans matsedel kunde inte hämtas just nu.";
+        statusEl.textContent = "Matsedeln uppdateras automatiskt. Försök igen om en liten stund.";
+        console.error("Kunde inte läsa weeklymeal.json:", error);
       });
   </script>
 </body>
