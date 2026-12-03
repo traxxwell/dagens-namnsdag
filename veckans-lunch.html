@@ -3,84 +3,124 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#274C77">
-  <title>Veckans lunch – Tystberga</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#274C77">
+  <title>TYBO Lunch – Tystberga Board</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --day-background:#274C77; --day-text:#A3CEF1; --day-primary:#A3CEF1; }
+    :root { --day-background:#274C77; --day-text:#A3CEF1; --day-primary:#6096BA; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100svh; padding:max(22px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom)); background:var(--day-background); color:var(--day-text); font-family:"Quicksand",sans-serif; display:flex; justify-content:center; align-items:center; }
-    main { width:min(100%,480px); }
-    header { text-align:center; margin-bottom:22px; }
-    .eyebrow { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; opacity:.65; }
-    h1 { margin:7px 0 0; font-size:clamp(25px,7vw,34px); font-weight:700; letter-spacing:-.04em; }
-    .sub { margin-top:8px; font-size:14px; font-weight:600; opacity:.65; }
-    .day { background:color-mix(in srgb,var(--day-text) 10%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); border-radius:20px; padding:18px 20px; margin-top:12px; position:relative; overflow:hidden; transition:filter .2s ease,opacity .2s ease; }
-    .day.passed { filter:grayscale(.45); opacity:.62; }
-    .day:after { content:""; position:absolute; bottom:0; left:0; right:0; height:4px; background:var(--day-primary); }
-    .day-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    .weekday { font-size:15px; font-weight:700; letter-spacing:.04em; opacity:.85; }
-    .day-toggle { flex:0 0 32px; width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; padding:0; background:color-mix(in srgb,var(--day-text) 10%,transparent); color:var(--day-text); cursor:pointer; }
-    .day-toggle::before { content:""; width:9px; height:9px; border-right:2.5px solid currentColor; border-bottom:2.5px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .18s ease; }
-    .day:not(.collapsed) .day-toggle::before { transform:translateY(2px) rotate(225deg); }
-    .day-toggle[hidden] { display:none; }
-    .day-toggle:focus-visible { outline:2px solid var(--day-primary); outline-offset:3px; border-radius:6px; }
-    .day.collapsed .day-details { display:none; }
-    .meal { margin-top:7px; font-size:16px; font-weight:600; line-height:1.35; overflow-wrap:anywhere; }
-    .accessories { margin-top:10px; padding-top:9px; border-top:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); font-size:13px; font-weight:500; line-height:1.4; opacity:.72; overflow-wrap:anywhere; }
-    .status { margin:18px 0; text-align:center; font-size:13px; font-weight:600; opacity:.65; }
-    .lunch-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:4px 0 13px; }
-    .lunch-tab { min-width:0; border:1px solid color-mix(in srgb,var(--day-text) 28%,transparent); border-radius:12px; padding:11px 2px; background:color-mix(in srgb,var(--day-text) 10%,var(--day-background)); color:var(--day-text); font:700 12px "Quicksand",sans-serif; cursor:pointer; }
-    .lunch-tab[aria-pressed="true"] { background:var(--day-primary); color:var(--day-background); border-color:var(--day-primary); }
-    .lunch-tab:disabled { opacity:.3; cursor:default; }
-    .selected-meal { min-height:185px; background:color-mix(in srgb,var(--day-text) 10%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); border-radius:20px; padding:23px 20px; position:relative; overflow:hidden; }
-    .selected-meal:after { content:""; position:absolute; bottom:0; left:0; right:0; height:4px; background:var(--day-primary); }
-    .selected-weekday { font-size:13px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; opacity:.7; text-align:center; }
-    .selected-date { margin-top:4px; font-size:12px; font-weight:600; opacity:.55; text-align:center; }
-    .selected-dish { margin-top:18px; font-size:clamp(20px,5.8vw,27px); font-weight:700; line-height:1.35; text-align:center; overflow-wrap:anywhere; }
-    .selected-accessories { margin-top:14px; padding-top:12px; border-top:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); font-size:14px; font-weight:500; line-height:1.45; opacity:.75; text-align:center; }
-    .selected-accessories strong { font-weight:700; }
-    .source { margin:14px 0 0; text-align:center; font-size:11px; font-weight:500; opacity:.48; }
-    .back { display:block; margin:18px auto 0; border-radius:999px; padding:12px 20px; background:var(--day-primary); color:var(--day-background); font:700 14px "Quicksand",sans-serif; text-decoration:none; text-align:center; width:fit-content; }
+    body { margin:0; min-height:100svh; padding:max(24px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom)); background:var(--day-background); color:var(--day-text); font-family:"Quicksand",sans-serif; display:flex; justify-content:center; align-items:flex-start; }
+    main { width:min(100%,480px); margin:auto; }
+    header { text-align:center; margin:4px 0 24px; }
+    .brand { color:var(--day-text); font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; opacity:.8; }
+    h1 { margin:7px 0 5px; font-size:clamp(29px,8vw,38px); line-height:1.1; font-weight:700; }
+    .date-line { color:var(--day-text); font-size:13px; font-weight:600; opacity:.8; }
+    .card { position:relative; overflow:hidden; padding:25px 22px 27px; border-radius:24px; background:color-mix(in srgb,var(--day-text) 10%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 25%,transparent); box-shadow:0 14px 34px #00000025; }
+    .card:after { content:""; position:absolute; left:0; right:0; bottom:0; height:5px; background:var(--day-primary); }
+    .eyebrow { color:var(--day-text); display:block; margin-bottom:16px; font-size:11px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; opacity:.8; }
+    .meal { font-size:clamp(20px,5.8vw,27px); line-height:1.35; font-weight:700; text-align:center; overflow-wrap:anywhere; }
+    .accessories { margin-top:14px; padding-top:12px; border-top:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); font-size:14px; line-height:1.45; font-weight:500; text-align:center; opacity:.8; overflow-wrap:anywhere; }
+    .accessories strong { font-weight:700; }
+    .empty { color:var(--day-text); font-size:16px; line-height:1.5; font-weight:600; text-align:center; padding:10px 0; opacity:.8; }
+    .primary, .secondary { display:block; width:100%; border:0; border-radius:999px; padding:15px 20px; font:700 15px "Quicksand",sans-serif; cursor:pointer; text-align:center; text-decoration:none; }
+    .primary { margin-top:17px; color:var(--day-background); background:var(--day-primary); }
+    .secondary { margin-top:10px; color:var(--day-text); background:transparent; border:1px solid color-mix(in srgb,var(--day-text) 45%,transparent); }
+    button:active { transform:scale(.99); }
+    #weekView { display:none; margin-top:17px; }
+    #weekView.open { display:block; }
+    .week-head { margin:0 0 12px; text-align:center; }
+    .week-head h2 { margin:0 0 4px; font-size:22px; }
+    .week-head p { margin:0; color:var(--day-text); font-size:12px; font-weight:600; opacity:.8; }
+    .day-tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:12px; }
+    .day-tab { min-width:0; border:1px solid color-mix(in srgb,var(--day-text) 35%,transparent); border-radius:13px; padding:11px 2px; background:color-mix(in srgb,var(--day-text) 8%,var(--day-background)); color:var(--day-text); font:700 12px "Quicksand",sans-serif; cursor:pointer; }
+    .day-tab[aria-pressed="true"] { background:var(--day-primary); color:var(--day-background); border-color:var(--day-primary); }
+    .day-tab:disabled { opacity:.3; cursor:default; }
+    .week-card { background:color-mix(in srgb,var(--day-text) 10%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 25%,transparent); border-radius:20px; padding:19px 16px 22px; position:relative; overflow:hidden; }
+    .week-card:after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--day-primary); }
+    .week-card h3 { margin:0 0 6px; text-align:center; font-size:20px; }
+    .week-date { margin-bottom:14px; text-align:center; font-size:12px; font-weight:600; opacity:.65; }
+    .week-meal { font-size:18px; line-height:1.4; font-weight:700; text-align:center; overflow-wrap:anywhere; }
+    .week-accessories { margin-top:12px; padding-top:10px; border-top:1px solid color-mix(in srgb,var(--day-text) 22%,transparent); font-size:13px; line-height:1.45; text-align:center; opacity:.8; }
+    .note { margin:15px 5px 0; color:var(--day-text); font-size:12px; line-height:1.5; text-align:center; opacity:.7; }
+    .status { margin:13px 0 0; text-align:center; font-size:12px; font-weight:600; opacity:.75; }
+    .credit { margin:22px auto 0; text-align:center; color:var(--day-text); font-size:11px; font-weight:600; opacity:.65; }
+    @media (prefers-reduced-motion:no-preference) { .card,.week-card { animation:appear .35s ease-out both; } @keyframes appear { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } } }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <div class="eyebrow">Tystberga skola</div>
-      <h1 id="title">Lunch – Vecka …</h1>
-      <div class="sub" id="week">Måndag–Fredag</div>
+      <div class="brand">Tystberga skola</div>
+      <h1>Lunch</h1>
+      <div class="date-line" id="dateLine">Hämtar dagens datum…</div>
     </header>
-    <div class="lunch-tabs" id="lunchTabs" role="group" aria-label="Välj veckodag">
-      <button class="lunch-tab" type="button" data-lunch-day="0" aria-pressed="true">Mån</button>
-      <button class="lunch-tab" type="button" data-lunch-day="1" aria-pressed="false">Tis</button>
-      <button class="lunch-tab" type="button" data-lunch-day="2" aria-pressed="false">Ons</button>
-      <button class="lunch-tab" type="button" data-lunch-day="3" aria-pressed="false">Tor</button>
-      <button class="lunch-tab" type="button" data-lunch-day="4" aria-pressed="false">Fre</button>
-    </div>
-    <section class="selected-meal" id="selectedLunch" aria-live="polite">
-      <div class="selected-weekday" id="selectedWeekday">Måndag</div>
-      <div class="selected-date" id="selectedDate"></div>
-      <div class="selected-dish" id="selectedDish">Hämtar veckans matsedel…</div>
-      <div class="selected-accessories" id="selectedAccessories" hidden></div>
+
+    <section class="card" aria-live="polite">
+      <div class="eyebrow">Dagens lunch</div>
+      <div class="meal" id="todayMeal">Hämtar dagens lunch…</div>
+      <div class="accessories" id="todayAccessories" hidden></div>
     </section>
-    <div class="source">Matsedeln hämtas automatiskt från Matilda Menu.</div>
+
+    <button class="primary" id="toggleWeek" type="button" aria-expanded="false" aria-controls="weekView">Visa veckans lunch</button>
+
+    <section id="weekView" aria-label="Veckans lunch">
+      <div class="week-head">
+        <h2>Veckans lunch</h2>
+        <p id="weekLabel">Vecka …</p>
+      </div>
+      <div class="day-tabs" role="group" aria-label="Välj veckodag">
+        <button class="day-tab" type="button" data-day="0" aria-pressed="true">Mån</button>
+        <button class="day-tab" type="button" data-day="1" aria-pressed="false">Tis</button>
+        <button class="day-tab" type="button" data-day="2" aria-pressed="false">Ons</button>
+        <button class="day-tab" type="button" data-day="3" aria-pressed="false">Tor</button>
+        <button class="day-tab" type="button" data-day="4" aria-pressed="false">Fre</button>
+      </div>
+      <div class="week-card" aria-live="polite">
+        <h3 id="selectedDayName">Måndag</h3>
+        <div class="week-date" id="selectedDate"></div>
+        <div class="week-meal" id="selectedMeal">Hämtar veckans matsedel…</div>
+        <div class="week-accessories" id="selectedAccessories" hidden></div>
+      </div>
+      <p class="note">Matsedeln hämtas automatiskt från Matilda Menu.</p>
+    </section>
+
     <div class="status" id="status">Hämtar veckans matsedel…</div>
-    <a class="back" href="./mobil.html">← Tillbaka</a>
+    <div class="credit">TYBO · Tystberga Board</div>
   </main>
+
   <script src="./theme.js"></script>
   <script>
+    const weekdayNames = ["Måndag","Tisdag","Onsdag","Torsdag","Fredag"];
+    const weekdayKeys = ["måndag","tisdag","onsdag","torsdag","fredag"];
+    const shortNames = ["Mån","Tis","Ons","Tor","Fre"];
+    const tabs = [...document.querySelectorAll(".day-tab")];
+    const todayMealEl = document.getElementById("todayMeal");
+    const todayAccessoriesEl = document.getElementById("todayAccessories");
+    const selectedDayEl = document.getElementById("selectedDayName");
+    const selectedDateEl = document.getElementById("selectedDate");
+    const selectedMealEl = document.getElementById("selectedMeal");
+    const selectedAccessoriesEl = document.getElementById("selectedAccessories");
     const statusEl = document.getElementById("status");
-    const titleEl = document.getElementById("title");
+    let mealsByDay = Array(5).fill(null);
+    let todayIndex = 0;
 
-    function isoWeekNumber(date) {
-      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-      d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
-      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    function stockholmParts() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Stockholm", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(now);
+      const get = type => Number(parts.find(part => part.type === type).value);
+      const weekday = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", weekday:"long" }).format(now).toLowerCase();
+      const date = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", day:"numeric", month:"long" }).format(now);
+      return { year:get("year"), month:get("month"), day:get("day"), weekday, date };
+    }
+
+    function isoWeekNumber(year, month, day) {
+      const date = new Date(Date.UTC(year, month - 1, day));
+      date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
+      const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+      return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
     }
 
     function parseMealDate(dateText) {
@@ -95,122 +135,92 @@
       return null;
     }
 
-    function getMealDate(item, index) {
-      const parsed = parseMealDate(item.date);
-      if (parsed && !Number.isNaN(parsed.getTime())) return parsed;
-      const weekdayIndex = { måndag:0, tisdag:1, onsdag:2, torsdag:3, fredag:4 }[String(item.weekday || "").toLowerCase()];
-      const dayIndex = weekdayIndex === undefined ? index : weekdayIndex;
-      const today = new Date();
-      const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-      monday.setDate(monday.getDate() + dayIndex);
-      return monday;
+    function formatMealDate(item) {
+      const date = parseMealDate(item.date);
+      if (date && !Number.isNaN(date.getTime())) return new Intl.DateTimeFormat("sv-SE", { day:"numeric", month:"long" }).format(date);
+      return item.date || "";
     }
 
-    function formatDate(dateText) {
-      const date = parseMealDate(dateText);
-      if (!date || Number.isNaN(date.getTime())) return dateText || "";
-      return new Intl.DateTimeFormat("sv-SE", { day:"numeric", month:"long" }).format(date);
-    }
-
-    function updatePassedDays() {
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      document.querySelectorAll(".day[data-meal-date]").forEach(article => {
-        const [year, month, day] = article.dataset.mealDate.split("-").map(Number);
-        const mealDate = new Date(year, month - 1, day);
-        const passed = mealDate < today || (mealDate.getTime() === today.getTime() && (now.getHours() > 13 || (now.getHours() === 13 && now.getMinutes() >= 0)));
-        const wasPassed = article.classList.contains("passed");
-        const toggle = article.querySelector(".day-toggle");
-        article.classList.toggle("passed", passed);
-        if (toggle) {
-          toggle.hidden = !passed;
-          if (passed && !wasPassed) {
-            article.classList.add("collapsed");
-            toggle.setAttribute("aria-expanded", "false");
-          } else if (!passed) {
-            article.classList.remove("collapsed");
-            toggle.setAttribute("aria-expanded", "true");
-          }
-        }
-        if (passed) article.setAttribute("aria-label", article.dataset.weekday + " – passerad lunch");
-        else article.removeAttribute("aria-label");
-      });
-    }
-
-    // Uppdatera automatiskt när lunchen passerar kl. 13.00 och vid midnatt.
-    function schedulePassedDayUpdate() {
-      const now = new Date();
-      const todayAtLunchEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 0, 0, 0);
-      const nextUpdate = now < todayAtLunchEnd
-        ? todayAtLunchEnd
-        : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
-      setTimeout(() => {
-        updatePassedDays();
-        schedulePassedDayUpdate();
-      }, Math.max(1000, nextUpdate.getTime() - now.getTime()));
-    }
-
-    const weekdayNames = ["Måndag","Tisdag","Onsdag","Torsdag","Fredag"];
-    const weekdayKeys = ["måndag","tisdag","onsdag","torsdag","fredag"];
-    const tabs = [...document.querySelectorAll(".lunch-tab")];
-    const weekdayEl = document.getElementById("selectedWeekday");
-    const dateEl = document.getElementById("selectedDate");
-    const dishEl = document.getElementById("selectedDish");
-    const accessoriesEl = document.getElementById("selectedAccessories");
-    let mealsByDay = [];
-
-    function showLunchDay(index) {
-      const item = mealsByDay[index];
-      tabs.forEach((button,i) => button.setAttribute("aria-pressed", String(i === index)));
-      weekdayEl.textContent = weekdayNames[index];
-      if (!item) {
-        dateEl.textContent = "";
-        dishEl.textContent = "Ingen lunchinformation publicerad.";
-        accessoriesEl.hidden = true;
+    function showAccessories(target, value) {
+      target.replaceChildren();
+      if (!value) {
+        target.hidden = true;
         return;
       }
-      dateEl.textContent = item.date ? formatDate(item.date) : "";
-      dishEl.textContent = item.meal || "Ingen lunchinformation publicerad.";
-      accessoriesEl.replaceChildren();
-      if (item.accessories) {
-        const label = document.createElement("strong");
-        label.textContent = "Serveras med: ";
-        accessoriesEl.append(label, document.createTextNode(item.accessories));
-        accessoriesEl.hidden = false;
-      } else {
-        accessoriesEl.hidden = true;
-      }
+      const label = document.createElement("strong");
+      label.textContent = "Serveras med: ";
+      target.append(label, document.createTextNode(value));
+      target.hidden = false;
     }
 
-    tabs.forEach(button => button.addEventListener("click", () => showLunchDay(Number(button.dataset.lunchDay))));
+    function showTodayLunch() {
+      const item = mealsByDay[todayIndex];
+      if (!item) {
+        todayMealEl.textContent = "Ingen lunchinformation publicerad för idag.";
+        showAccessories(todayAccessoriesEl, "");
+        return;
+      }
+      todayMealEl.textContent = item.meal || "Ingen lunchinformation publicerad.";
+      showAccessories(todayAccessoriesEl, item.accessories || "");
+    }
+
+    function showDay(day) {
+      const item = mealsByDay[day];
+      selectedDayEl.textContent = weekdayNames[day];
+      tabs.forEach((button,index) => button.setAttribute("aria-pressed", String(index === day)));
+      if (!item) {
+        selectedDateEl.textContent = "";
+        selectedMealEl.textContent = "Ingen lunchinformation publicerad.";
+        showAccessories(selectedAccessoriesEl, "");
+        return;
+      }
+      selectedDateEl.textContent = formatMealDate(item);
+      selectedMealEl.textContent = item.meal || "Ingen lunchinformation publicerad.";
+      showAccessories(selectedAccessoriesEl, item.accessories || "");
+    }
+
+    tabs.forEach(button => button.addEventListener("click", () => showDay(Number(button.dataset.day))));
+
+    const toggle = document.getElementById("toggleWeek");
+    const weekView = document.getElementById("weekView");
+    toggle.addEventListener("click", () => {
+      const open = weekView.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Dölj veckans lunch" : "Visa veckans lunch";
+      if (open) weekView.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+
+    const today = stockholmParts();
+    todayIndex = weekdayKeys.indexOf(today.weekday);
+    document.getElementById("dateLine").textContent = today.date.charAt(0).toLocaleUpperCase("sv-SE") + today.date.slice(1) + " · Vecka " + isoWeekNumber(today.year,today.month,today.day);
+    document.getElementById("weekLabel").textContent = "Vecka " + isoWeekNumber(today.year,today.month,today.day);
 
     fetch("./weeklymeal.json?t=" + Date.now(), { cache:"no-store" })
-      .then(response => { if (!response.ok) throw Error(); return response.json(); })
+      .then(response => { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
       .then(data => {
         const meals = Array.isArray(data.meals) ? data.meals : [];
-        if (!meals.length) throw Error("Ingen matsedel");
-        mealsByDay = Array(5).fill(null);
+        if (!meals.length) throw new Error("Ingen veckomatsedel hittades");
         meals.forEach((item,index) => {
           let dayIndex = weekdayKeys.indexOf(String(item.weekday || "").toLowerCase());
           if (dayIndex < 0) {
-            const date = getMealDate(item,index);
-            dayIndex = (date.getDay()+6)%7;
+            const parsed = parseMealDate(item.date);
+            if (parsed && !Number.isNaN(parsed.getTime())) dayIndex = (parsed.getDay() + 6) % 7;
+            else dayIndex = index;
           }
           if (dayIndex >= 0 && dayIndex < 5) mealsByDay[dayIndex] = item;
         });
         tabs.forEach((button,index) => { button.disabled = !mealsByDay[index]; });
-        const todayName = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Stockholm",weekday:"long"}).format(new Date()).toLowerCase();
-        const todayIndex = weekdayKeys.indexOf(todayName);
-        const initialDay = todayIndex >= 0 && mealsByDay[todayIndex] ? todayIndex : mealsByDay.findIndex(Boolean);
-        titleEl.textContent = "Lunch • Vecka " + isoWeekNumber(new Date());
-        showLunchDay(initialDay >= 0 ? initialDay : 0);
+        showTodayLunch();
+        const initialDay = todayIndex >= 0 && mealsByDay[todayIndex] ? todayIndex : Math.max(0, mealsByDay.findIndex(Boolean));
+        showDay(initialDay);
         statusEl.textContent = "";
       })
       .catch(error => {
+        todayMealEl.textContent = "Veckans matsedel kunde inte hämtas just nu.";
+        showAccessories(todayAccessoriesEl, "");
+        selectedMealEl.textContent = "Matsedeln uppdateras automatiskt. Försök igen om en liten stund.";
         tabs.forEach(button => button.disabled = true);
-        dishEl.textContent = "Veckans matsedel kunde inte hämtas just nu.";
-        statusEl.textContent = "Matsedeln uppdateras automatiskt. Försök igen om en liten stund.";
+        statusEl.textContent = "Kunde inte läsa veckans lunchdata.";
         console.error("Kunde inte läsa weeklymeal.json:", error);
       });
   </script>
