@@ -369,7 +369,7 @@
     }
 
     async function update() {
-      statusEl.textContent = "";
+      if (statusEl) statusEl.textContent = "";
       const formattedDate = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", weekday:"long", day:"numeric", month:"long" }).format(new Date());
       const dateParts = formattedDate.split(" ");
       dateParts[0] = dateParts[0].charAt(0).toLocaleUpperCase("sv-SE") + dateParts[0].slice(1);
@@ -405,7 +405,7 @@
       ];
       await Promise.all(tasks);
       await loadWeekLunch();
-      statusEl.textContent = "Senast kontrollerad " + new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", hour:"2-digit", minute:"2-digit" }).format(new Date());
+      if (statusEl) statusEl.textContent = "Senast kontrollerad " + new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", hour:"2-digit", minute:"2-digit" }).format(new Date());
     }
     function scheduleMidnightUpdate() {
       const now = new Date();
