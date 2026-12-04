@@ -187,6 +187,12 @@
     const dateEl = document.getElementById("date");
     const weekNumberEl = document.getElementById("weekNumber");
 
+    // Starta hämtningen direkt så att data inte blir beroende av att
+    // de utfällbara gränssnitten längre ned initieras utan fel.
+    loadLastUpdated();
+    update();
+    scheduleMidnightUpdate();
+
     function todayInSweden() {
       const parts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Stockholm", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date());
       const get = type => parts.find(p => p.type === type).value;
@@ -512,9 +518,7 @@
       }
     }
 
-        loadLastUpdated();
-    update();
-    scheduleMidnightUpdate();
+
   </script>
 </body>
 </html>
