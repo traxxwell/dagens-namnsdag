@@ -31,8 +31,8 @@
     .school { margin-top:12px; font-size:13px; font-weight:600; color:var(--text); opacity:.85; }
     .status { margin-top:16px; min-height:18px; text-align:center; font-size:12px; font-weight:600; opacity:.55; }
     .section-toggle { display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 0; padding:16px 17px; border:1px solid color-mix(in srgb,var(--day-text) 24%,transparent); border-radius:17px; background:color-mix(in srgb,var(--day-text) 8%,var(--day-background)); color:var(--day-text); font:700 14px "Quicksand",sans-serif; text-align:left; cursor:pointer; transition:background .18s ease, transform .18s ease; }
-    .section-toggle::after { content:"＋"; font-size:19px; line-height:1; opacity:.75; }
-    .section-toggle[aria-expanded="true"]::after { content:"−"; }
+    .section-toggle::after { content:""; width:9px; height:9px; flex:0 0 9px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translateY(-2px); opacity:.75; transition:transform .18s ease; }
+    .section-toggle[aria-expanded="true"]::after { transform:rotate(225deg) translateY(-2px); }
     .section-toggle:active { transform:scale(.99); }
     .utility-actions { display:flex; justify-content:center; align-items:center; gap:18px; margin:22px auto 0; }
     .utility-link { border:0; padding:5px 2px; background:none; color:var(--day-text); font:700 12px "Quicksand",sans-serif; text-decoration:none; opacity:.72; cursor:pointer; }
