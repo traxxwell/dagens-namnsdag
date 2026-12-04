@@ -13,9 +13,9 @@
   <style>
     :root { --day-background:#274C77; --day-text:#A3CEF1; --day-primary:#A3CEF1; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100svh; padding: max(22px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); background:var(--day-background); color:var(--day-text); font-family:"Quicksand",sans-serif; display:flex; justify-content:center; align-items:center; }
+    body { margin:0; min-height:100svh; padding: max(26px, env(safe-area-inset-top)) 18px max(30px, env(safe-area-inset-bottom)); background:var(--day-background); color:var(--day-text); font-family:"Quicksand",sans-serif; display:flex; justify-content:center; align-items:flex-start; }
     main { width:min(100%,480px); }
-    header { text-align:center; margin-bottom:22px; }
+    header { text-align:center; margin-bottom:24px; }
 
     .eyebrow { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; opacity:.65; }
     .date { display:inline-block; margin-top:8px; font-size:14px; font-weight:600; opacity:.65; vertical-align:middle; }
@@ -30,15 +30,17 @@
     .accessories strong { font-weight:700; }
     .school { margin-top:12px; font-size:13px; font-weight:600; color:var(--text); opacity:.85; }
     .status { margin-top:16px; min-height:18px; text-align:center; font-size:12px; font-weight:600; opacity:.55; }
-    .refresh { display:block; margin:14px auto 0; border:0; border-radius:999px; padding:11px 18px; background:var(--day-primary); color:var(--day-background); font:700 14px "Quicksand",sans-serif; cursor:pointer; }
-    .refresh.secondary { margin-top:10px; background:transparent; color:var(--day-text); border:1px solid color-mix(in srgb, var(--day-text) 45%, transparent); }
-    .lunch-week-toggle { width:100%; }
+    .section-toggle { display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 0; padding:16px 17px; border:1px solid color-mix(in srgb,var(--day-text) 24%,transparent); border-radius:17px; background:color-mix(in srgb,var(--day-text) 8%,var(--day-background)); color:var(--day-text); font:700 14px "Quicksand",sans-serif; text-align:left; cursor:pointer; transition:background .18s ease, transform .18s ease; }
+    .section-toggle::after { content:"＋"; font-size:19px; line-height:1; opacity:.75; }
+    .section-toggle[aria-expanded="true"]::after { content:"−"; }
+    .section-toggle:active { transform:scale(.99); }
+    .utility-actions { display:flex; justify-content:center; align-items:center; gap:18px; margin:22px auto 0; }
+    .utility-link { border:0; padding:5px 2px; background:none; color:var(--day-text); font:700 12px "Quicksand",sans-serif; text-decoration:none; opacity:.72; cursor:pointer; }
+    .utility-link:active { opacity:1; }
     .credit { margin:16px auto 0; text-align:center; font-size:12px; font-weight:600; opacity:.55; }
     .credit .heart { color:inherit; font-family:inherit; font-size:1em; font-weight:400; }
     .last-updated { margin:5px auto 0; text-align:center; font-size:11px; font-weight:500; opacity:.42; }
     .version-number { margin:4px auto 0; text-align:center; font-size:10px; font-weight:700; letter-spacing:.12em; opacity:.32; }
-    .install-cta { display:block; width:max-content; max-width:100%; margin:14px auto 0; border:1px solid color-mix(in srgb, var(--day-text) 38%, transparent); border-radius:999px; padding:11px 18px; background:color-mix(in srgb, var(--day-text) 12%, var(--day-background)); color:var(--day-text); font:700 14px "Quicksand",sans-serif; cursor:pointer; }
-    .install-cta:active { transform:scale(.99); }
     .guide-backdrop { position:fixed; inset:0; z-index:20; display:none; align-items:center; justify-content:center; padding:18px; background:#0009; }
     .guide-backdrop.open { display:flex; }
     .guide { width:min(100%,440px); max-height: min(85svh,700px); overflow:auto; background:var(--day-background); color:var(--day-text); border:1px solid color-mix(in srgb, var(--day-text) 28%, transparent); border-radius:24px; padding:24px 20px; box-shadow:0 20px 60px #0005; }
@@ -111,7 +113,7 @@
       <div class="value meal" id="meal">Hämtar…</div>
       <div class="accessories" id="accessories" hidden></div>
     </section>
-    <button class="refresh secondary lunch-week-toggle" type="button" id="toggleLunchWeek" aria-expanded="false" aria-controls="lunchWeekView">Visa veckans lunch</button>
+    <button class="section-toggle lunch-week-toggle" type="button" id="toggleLunchWeek" aria-expanded="false" aria-controls="lunchWeekView"><span>Veckans lunch</span></button>
     <section id="lunchWeekView" aria-label="Veckans lunch">
       <div class="lunch-week-head"><h2>Veckans lunch</h2><p id="lunchWeekLabel">Vecka …</p></div>
       <div class="lunch-day-tabs" role="group" aria-label="Välj veckodag">
@@ -129,11 +131,7 @@
       </div>
     </section>
 
-    <div class="status" id="status"></div>
-    <button class="refresh" type="button" id="refresh">Uppdatera</button>
-    <a class="refresh secondary" href="./fritids.html" style="text-decoration:none;text-align:center;width:max-content;min-width:110px;padding:9px 18px;font-size:13px">Fritids</a>
-
-    <button class="refresh secondary" type="button" id="toggleRast" aria-expanded="false" aria-controls="rastView">Visa rastvärdsschema</button>
+    <button class="section-toggle" type="button" id="toggleRast" aria-expanded="false" aria-controls="rastView"><span>Rastvärdsschema</span></button>
     <section id="rastView" aria-label="Rastvärdsschema">
       <div class="rast-head"><h2>Rastvärdsschema</h2><p>Välj dag för att se vem som ansvarar för respektive område</p></div>
       <div class="rast-day-tabs" role="group" aria-label="Välj dag i rastvärdsschemat">
@@ -155,7 +153,10 @@
       </div>
       <p class="rast-note">Reserv räknas inte som en extra rastvärd. Personen täcker upp vid frånvaro.</p>
     </section>
-    <button class="install-cta" type="button" id="showInstallGuide">Spara sidan</button>
+    <div class="utility-actions">
+      <a class="utility-link" href="./fritids.html">Fritids ↗</a>
+      <button class="utility-link" type="button" id="showInstallGuide">Spara TYBO</button>
+    </div>
     <div class="credit">Skapad med <span class="heart" aria-hidden="true">♡︎</span> av Tony Ejremar, 2026</div>
     <div class="last-updated" id="lastUpdated">Senaste ändringen: hämtar datum…</div>
     <div class="version-number">TYBO · VERSION 1.0.0</div>
@@ -271,7 +272,7 @@
     rastToggle.addEventListener("click", () => {
       const open = rastView.classList.toggle("open");
       rastToggle.setAttribute("aria-expanded", String(open));
-      rastToggle.textContent = open ? "Dölj rastvärdsschema" : "Visa rastvärdsschema";
+      rastToggle.querySelector("span").textContent = open ? "Dölj rastvärdsschema" : "Rastvärdsschema";
       if (open) rastView.scrollIntoView({behavior:"smooth",block:"start"});
     });
 
@@ -330,7 +331,7 @@
     lunchWeekToggle.addEventListener("click",() => {
       const open = lunchWeekView.classList.toggle("open");
       lunchWeekToggle.setAttribute("aria-expanded",String(open));
-      lunchWeekToggle.textContent = open ? "Dölj veckans lunch" : "Visa veckans lunch";
+      lunchWeekToggle.querySelector("span").textContent = open ? "Dölj veckans lunch" : "Veckans lunch";
       if (open) lunchWeekView.scrollIntoView({behavior:"smooth",block:"start"});
     });
     async function loadWeekLunch() {
@@ -511,8 +512,7 @@
       }
     }
 
-    document.getElementById("refresh").addEventListener("click", update);
-    loadLastUpdated();
+        loadLastUpdated();
     update();
     scheduleMidnightUpdate();
   </script>
