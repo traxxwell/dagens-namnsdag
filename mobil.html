@@ -75,6 +75,10 @@
     .lunch-week-head { margin:0 0 12px; text-align:center; }
     .lunch-week-head h2 { margin:0 0 4px; font-size:22px; }
     .lunch-week-head p { margin:0; color:var(--day-text); font-size:12px; font-weight:600; opacity:.8; }
+    .lunch-week-navigation { display:flex; align-items:center; justify-content:center; gap:18px; }
+    .lunch-week-navigation p { min-width:105px; }
+    .lunch-week-nav { width:32px; height:30px; border:1px solid color-mix(in srgb,var(--day-text) 35%,transparent); border-radius:10px; background:color-mix(in srgb,var(--day-text) 8%,var(--day-background)); color:var(--day-text); font:700 22px/1 "Quicksand",sans-serif; cursor:pointer; }
+    .lunch-week-nav:disabled { opacity:.25; cursor:default; }
     .lunch-day-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:14px 0 12px; }
     .lunch-day-tab { min-width:0; border:1px solid color-mix(in srgb,var(--day-text) 35%,transparent); border-radius:12px; padding:11px 2px; background:color-mix(in srgb,var(--day-text) 8%,var(--day-background)); color:var(--day-text); font:700 12px "Quicksand",sans-serif; cursor:pointer; }
     .lunch-day-tab[aria-pressed="true"] { background:var(--day-primary); color:var(--day-background); border-color:var(--day-primary); }
@@ -128,7 +132,7 @@
     </section>
     <button class="section-toggle lunch-week-toggle" type="button" id="toggleLunchWeek" aria-expanded="false" aria-controls="lunchWeekView"><span>Veckans lunch</span><span class="toggle-chevron" aria-hidden="true"></span></button>
     <section id="lunchWeekView" aria-label="Veckans lunch">
-      <div class="lunch-week-head"><h2>Veckans lunch</h2><p id="lunchWeekLabel">Vecka …</p></div>
+      <div class="lunch-week-head"><h2>Veckans lunch</h2><div class="lunch-week-navigation"><button class="lunch-week-nav" type="button" id="previousLunchWeek" aria-label="Föregående vecka">‹</button><p id="lunchWeekLabel">Vecka …</p><button class="lunch-week-nav" type="button" id="nextLunchWeek" aria-label="Nästa vecka">›</button></div></div>
       <div class="lunch-day-tabs" role="group" aria-label="Välj veckodag">
         <button class="lunch-day-tab" type="button" data-lunch-day="0" aria-pressed="true">Mån</button>
         <button class="lunch-day-tab" type="button" data-lunch-day="1" aria-pressed="false">Tis</button>
@@ -423,19 +427,40 @@
     const lunchWeekTabs = [...document.querySelectorAll(".lunch-day-tab")];
     const lunchWeekView = document.getElementById("lunchWeekView");
     const lunchWeekToggle = document.getElementById("toggleLunchWeek");
-    const lunchWeekData = Array(5).fill(null);
     const lunchSelectedDayEl = document.getElementById("lunchSelectedDay");
     const lunchSelectedDateEl = document.getElementById("lunchSelectedDate");
     const lunchSelectedMealEl = document.getElementById("lunchSelectedMeal");
     const lunchSelectedAccessoriesEl = document.getElementById("lunchSelectedAccessories");
+    const lunchWeekLabelEl = document.getElementById("lunchWeekLabel");
+    const previousLunchWeekButton = document.getElementById("previousLunchWeek");
+    const nextLunchWeekButton = document.getElementById("nextLunchWeek");
+    let allLunchMeals = [];
+    let selectedLunchWeekStart = null;
+    let selectedLunchDay = 0;
+    let earliestLunchWeekStart = null;
+    let latestLunchWeekStart = null;
 
     function parseWeekLunchDate(value) {
       const text = String(value || "").trim().toLowerCase();
-      let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      let match = text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
       if (match) return new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
-      match = text.match(/^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{4}))?/);
+      match = text.match(/^(\\d{1,2})[./-](\\d{1,2})(?:[./-](\\d{4}))?/);
       if (match) return new Date(Number(match[3] || new Date().getFullYear()),Number(match[2])-1,Number(match[1]));
       return null;
+    }
+    function dateKey(date) {
+      return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+    }
+    function mondayOf(date) {
+      const result = new Date(date.getFullYear(),date.getMonth(),date.getDate());
+      result.setDate(result.getDate() - ((result.getDay()+6)%7));
+      result.setHours(0,0,0,0);
+      return result;
+    }
+    function addWeeks(date,amount) {
+      const result = new Date(date);
+      result.setDate(result.getDate()+amount*7);
+      return result;
     }
     function formatWeekLunchDate(value) {
       const date = parseWeekLunchDate(value);
@@ -453,21 +478,42 @@
       target.append(label,document.createTextNode(value));
       target.hidden = false;
     }
+    function renderLunchWeekNavigation() {
+      const weekNumber = isoWeekNumber(new Date(Date.UTC(selectedLunchWeekStart.getFullYear(),selectedLunchWeekStart.getMonth(),selectedLunchWeekStart.getDate())));
+      lunchWeekLabelEl.textContent = "Vecka " + weekNumber;
+      previousLunchWeekButton.disabled = earliestLunchWeekStart && selectedLunchWeekStart <= earliestLunchWeekStart;
+      nextLunchWeekButton.disabled = latestLunchWeekStart && selectedLunchWeekStart >= latestLunchWeekStart;
+    }
     function showWeekLunchDay(index) {
-      const item = lunchWeekData[index];
+      selectedLunchDay = index;
+      const date = new Date(selectedLunchWeekStart);
+      date.setDate(date.getDate()+index);
+      const item = allLunchMeals.find(meal => {
+        const mealDate = parseWeekLunchDate(meal.date);
+        return mealDate && dateKey(mealDate) === dateKey(date);
+      });
       lunchSelectedDayEl.textContent = lunchWeekNames[index];
       lunchWeekTabs.forEach((button,i) => button.setAttribute("aria-pressed",String(i === index)));
+      lunchSelectedDateEl.textContent = item ? formatWeekLunchDate(item.date) : formatWeekLunchDate(dateKey(date));
       if (!item) {
-        lunchSelectedDateEl.textContent = "";
-        lunchSelectedMealEl.textContent = "Ingen lunchinformation publicerad.";
+        lunchSelectedMealEl.textContent = "Ingen lunchinformation publicerad för den här dagen.";
         showWeekLunchAccessories(lunchSelectedAccessoriesEl,"");
         return;
       }
-      lunchSelectedDateEl.textContent = formatWeekLunchDate(item.date);
       lunchSelectedMealEl.textContent = item.meal || "Ingen lunchinformation publicerad.";
       showWeekLunchAccessories(lunchSelectedAccessoriesEl,item.accessories || "");
     }
+    function changeLunchWeek(amount) {
+      const target = addWeeks(selectedLunchWeekStart,amount);
+      if (earliestLunchWeekStart && target < earliestLunchWeekStart) return;
+      if (latestLunchWeekStart && target > latestLunchWeekStart) return;
+      selectedLunchWeekStart = target;
+      renderLunchWeekNavigation();
+      showWeekLunchDay(selectedLunchDay);
+    }
     lunchWeekTabs.forEach(button => button.addEventListener("click",() => showWeekLunchDay(Number(button.dataset.lunchDay))));
+    previousLunchWeekButton.addEventListener("click",() => changeLunchWeek(-1));
+    nextLunchWeekButton.addEventListener("click",() => changeLunchWeek(1));
     lunchWeekToggle.addEventListener("click",() => {
       const open = lunchWeekView.classList.toggle("open");
       lunchWeekToggle.setAttribute("aria-expanded",String(open));
@@ -480,29 +526,28 @@
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
         if (!Array.isArray(data.meals) || !data.meals.length) throw new Error("Ingen veckomatsedel");
-        data.meals.forEach((item,index) => {
-          let day = lunchWeekKeys.indexOf(String(item.weekday || "").toLowerCase());
-          if (day < 0) {
-            const date = parseWeekLunchDate(item.date);
-            day = date ? (date.getDay()+6)%7 : index;
-          }
-          if (day >= 0 && day < 5) lunchWeekData[day] = item;
-        });
-        lunchWeekTabs.forEach((button,index) => button.disabled = !lunchWeekData[index]);
-        const todayName = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Stockholm",weekday:"long"}).format(new Date()).toLowerCase();
-        const todayIndex = lunchWeekKeys.indexOf(todayName);
-        const firstAvailable = lunchWeekData.findIndex(Boolean);
-        const selected = todayIndex >= 0 && lunchWeekData[todayIndex] ? todayIndex : Math.max(0,firstAvailable);
-        showWeekLunchDay(selected);
-        document.getElementById("lunchWeekLabel").textContent = "Vecka " + weekNumberEl.textContent.replace("Vecka ","");
+        allLunchMeals = data.meals;
+        const datedMeals = allLunchMeals.map(item => parseWeekLunchDate(item.date)).filter(Boolean);
+        if (!datedMeals.length) throw new Error("Matsedeln saknar datum");
+        earliestLunchWeekStart = mondayOf(new Date(Math.min(...datedMeals.map(date => date.getTime()))));
+        latestLunchWeekStart = mondayOf(new Date(Math.max(...datedMeals.map(date => date.getTime()))));
+        const today = new Date(todayInSweden()+"T12:00:00");
+        const todayWeekStart = mondayOf(today);
+        const defaultWeekStart = today.getDay() === 0 || today.getDay() === 6 ? addWeeks(todayWeekStart,1) : todayWeekStart;
+        selectedLunchWeekStart = defaultWeekStart < earliestLunchWeekStart ? earliestLunchWeekStart : defaultWeekStart > latestLunchWeekStart ? latestLunchWeekStart : defaultWeekStart;
+        renderLunchWeekNavigation();
+        lunchWeekTabs.forEach(button => button.disabled = false);
+        showWeekLunchDay(Math.min(4,Math.max(0,(today.getDay()+6)%7)));
       } catch (error) {
         lunchSelectedMealEl.textContent = "Veckans matsedel kunde inte hämtas just nu.";
         lunchWeekTabs.forEach(button => button.disabled = true);
+        previousLunchWeekButton.disabled = true;
+        nextLunchWeekButton.disabled = true;
         console.error("Kunde inte läsa weeklymeal.json:",error);
       }
     }
 
-    async function update() {
+        async function update() {
       if (statusEl) statusEl.textContent = "";
       renderSpecialCalendarDay();
       const formattedDate = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", weekday:"long", day:"numeric", month:"long" }).format(new Date());
