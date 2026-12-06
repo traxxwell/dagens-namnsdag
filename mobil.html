@@ -530,7 +530,7 @@
         const datedMeals = allLunchMeals.map(item => parseWeekLunchDate(item.date)).filter(Boolean);
         if (!datedMeals.length) throw new Error("Matsedeln saknar datum");
         earliestLunchWeekStart = mondayOf(new Date(Math.min(...datedMeals.map(date => date.getTime()))));
-        latestLunchWeekStart = addWeeks(mondayOf(new Date(Math.max(...datedMeals.map(date => date.getTime())))),1);
+        latestLunchWeekStart = mondayOf(new Date(Math.max(...datedMeals.map(date => date.getTime()))));
         const today = new Date(todayInSweden()+"T12:00:00");
         const todayWeekStart = mondayOf(today);
         const defaultWeekStart = today.getDay() === 0 || today.getDay() === 6 ? addWeeks(todayWeekStart,1) : todayWeekStart;
