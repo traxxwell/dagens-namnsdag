@@ -60,7 +60,7 @@
 
     /* Särskilda kalenderdagar – visas bara när dagens datum finns i kalendern */
     #specialDay { display:none; margin:0 0 14px; padding:16px 18px; border-radius:19px; text-align:left; background:color-mix(in srgb,var(--day-primary) 16%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 28%,transparent); box-shadow:0 8px 22px #0000000d; }
-    #specialDay.visible { display:flex; align-items:center; gap:13px; }
+    #specialDay.visible { display:flex; flex-direction:column; gap:12px; }\n    .special-day-item { display:flex; align-items:center; gap:13px; min-width:0; }\n    .special-day-item + .special-day-item { padding-top:12px; border-top:1px solid color-mix(in srgb,var(--day-text) 20%,transparent); }
     .special-day-emoji { flex:0 0 auto; font-size:30px; line-height:1; }
     .special-day-copy { min-width:0; }
     .special-day-kicker { margin-bottom:4px; font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; opacity:.65; }
@@ -170,7 +170,7 @@
     </div>
     <div class="credit">Skapad med <span class="heart" aria-hidden="true">♡︎</span> av Tony Ejremar, 2026</div>
     <div class="last-updated" id="lastUpdated">Senaste ändringen: hämtar datum…</div>
-    <div class="version-number">TYBO · VERSION 1.0.4</div>
+    <div class="version-number">TYBO · VERSION 1.0.5</div>
     <div class="guide-backdrop" id="installGuide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
       <div class="guide">
         <h2 id="guideTitle">Spara sidan</h2>
@@ -243,7 +243,11 @@
       };
       const key = date => String(date.getUTCMonth() + 1).padStart(2, "0") + "-" + String(date.getUTCDate()).padStart(2, "0");
       const days = {};
-      const add = (date, item) => { days[key(date)] = item; };
+      const add = (date, item) => {
+        const dateKey = key(date);
+        if (!days[dateKey]) days[dateKey] = [];
+        days[dateKey].push(item);
+      };
       add(addDays(easter, -7), { emoji:"🌿", title:"Palmsöndagen", description:"Söndagen som inleder stilla veckan." });
       add(addDays(easter, -3), { emoji:"🍞", title:"Skärtorsdagen", description:"Dagen då den kristna påsken inleds." });
       add(addDays(easter, -2), { emoji:"✝️", title:"Långfredagen", description:"En stillsam dag till minne av Jesu korsfästelse." });
@@ -282,30 +286,40 @@
       const target = document.getElementById("specialDay");
       const today = todayInSweden();
       const year = Number(today.slice(0, 4));
-      const specialDays = { ...specialCalendarDays, ...getMovableCalendarDays(year) };
-      const specialDay = specialDays[today.slice(5)];
+      const dateKey = today.slice(5);
+      const movableDays = getMovableCalendarDays(year);
+      const specialDays = [
+        ...(specialCalendarDays[dateKey] ? [specialCalendarDays[dateKey]] : []),
+        ...(movableDays[dateKey] || [])
+      ];
       target.replaceChildren();
-      target.classList.toggle("visible", Boolean(specialDay));
-      if (!specialDay) return;
+      target.classList.toggle("visible", specialDays.length > 0);
+      if (!specialDays.length) return;
 
-      const emoji = document.createElement("div");
-      emoji.className = "special-day-emoji";
-      emoji.setAttribute("aria-hidden", "true");
-      emoji.textContent = specialDay.emoji;
+      specialDays.forEach(specialDay => {
+        const item = document.createElement("div");
+        item.className = "special-day-item";
 
-      const copy = document.createElement("div");
-      copy.className = "special-day-copy";
-      const kicker = document.createElement("div");
-      kicker.className = "special-day-kicker";
-      kicker.textContent = "Idag uppmärksammar vi";
-      const title = document.createElement("div");
-      title.className = "special-day-title";
-      title.textContent = specialDay.title;
-      const description = document.createElement("div");
-      description.className = "special-day-description";
-      description.textContent = specialDay.description;
-      copy.append(kicker, title, description);
-      target.append(emoji, copy);
+        const emoji = document.createElement("div");
+        emoji.className = "special-day-emoji";
+        emoji.setAttribute("aria-hidden", "true");
+        emoji.textContent = specialDay.emoji;
+
+        const copy = document.createElement("div");
+        copy.className = "special-day-copy";
+        const kicker = document.createElement("div");
+        kicker.className = "special-day-kicker";
+        kicker.textContent = "Idag uppmärksammar vi";
+        const title = document.createElement("div");
+        title.className = "special-day-title";
+        title.textContent = specialDay.title;
+        const description = document.createElement("div");
+        description.className = "special-day-description";
+        description.textContent = specialDay.description;
+        copy.append(kicker, title, description);
+        item.append(emoji, copy);
+        target.append(item);
+      });
     }
 
     function todayInSweden() {
