@@ -30,33 +30,46 @@ jobs:
           import xml.etree.ElementTree as ET
           from zoneinfo import ZoneInfo
 
-          url = "https://menu.matildaplatform.com/rss?displayMode=Day&distributorId=684ae3739eb9066bde5e1de9&lang=sv"
-          today = datetime.datetime.now(ZoneInfo("Europe/Stockholm")).date().isoformat()
-          request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-          with urllib.request.urlopen(request, timeout=30) as response:
-              root = ET.fromstring(response.read())
+          today_date = datetime.datetime.now(ZoneInfo("Europe/Stockholm")).date()
+          today = today_date.isoformat()
 
-          items = root.findall("./channel/item")
-          selected = None
-          for item in items:
-              guid = item.findtext("guid", default="")
-              link = item.findtext("link", default="")
-              updated = next((node.text or "" for node in item if node.tag.endswith("updated")), "")
-              if today in guid or today in link or updated.startswith(today):
-                  selected = item
-                  break
-          if selected is None and len(items) == 1:
-              selected = items[0]
-          if selected is None:
-              raise RuntimeError("No lunch item found for " + today)
+          # There is no school lunch to show on weekends.
+          if today_date.weekday() >= 5:
+              with open("meal.json", "w", encoding="utf-8") as output:
+                  json.dump({"date": today, "meal": ""}, output, ensure_ascii=False)
+              print("Weekend: today's lunch is intentionally blank.")
+          else:
+              try:
+                  url = "https://menu.matildaplatform.com/rss?displayMode=Day&distributorId=684ae3739eb9066bde5e1de9&lang=sv"
+                  request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      root = ET.fromstring(response.read())
 
-          meal = selected.findtext("description", default="").strip()
-          if meal.lower().startswith("dagens"):
-              meal = meal[6:].strip()
-          meal = " ".join(meal.split())
-          with open("meal.json", "w", encoding="utf-8") as output:
-              json.dump({"date": today, "meal": meal}, output, ensure_ascii=False)
-          print("Lunch data prepared for", today)
+                  items = root.findall("./channel/item")
+                  selected = None
+                  for item in items:
+                      guid = item.findtext("guid", default="")
+                      link = item.findtext("link", default="")
+                      updated = next((node.text or "" for node in item if node.tag.endswith("updated")), "")
+                      if today in guid or today in link or updated.startswith(today):
+                          selected = item
+                          break
+                  if selected is None and len(items) == 1:
+                      selected = items[0]
+
+                  if selected is None:
+                      print("WARNING: No lunch item found for", today, "- keeping the existing meal.json.")
+                  else:
+                      meal = selected.findtext("description", default="").strip()
+                      if meal.lower().startswith("dagens"):
+                          meal = meal[6:].strip()
+                      meal = " ".join(meal.split())
+                      with open("meal.json", "w", encoding="utf-8") as output:
+                          json.dump({"date": today, "meal": meal}, output, ensure_ascii=False)
+                      print("Lunch data prepared for", today)
+              except Exception as error:
+                  # A temporary Matilda/RSS problem must not block publishing the whole site.
+                  print("WARNING: Could not refresh today's lunch:", str(error))
           PY
       - name: Fetch this week's lunch from Matilda RSS
         run: |
