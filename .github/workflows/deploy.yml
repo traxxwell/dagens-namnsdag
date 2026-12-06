@@ -1,5 +1,5 @@
 name: Publish namnsdag widget
-# Trigger a clean Pages artifact after a duplicate-artifact retry
+# A fresh push creates a new Pages artifact; avoid retrying deploy in the same run
 on:
   push:
     branches: [main]
