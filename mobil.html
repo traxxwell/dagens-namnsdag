@@ -442,9 +442,9 @@
 
     function parseWeekLunchDate(value) {
       const text = String(value || "").trim().toLowerCase();
-      let match = text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+      let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (match) return new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
-      match = text.match(/^(\\d{1,2})[./-](\\d{1,2})(?:[./-](\\d{4}))?/);
+      match = text.match(/^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{4}))?/);
       if (match) return new Date(Number(match[3] || new Date().getFullYear()),Number(match[2])-1,Number(match[1]));
       return null;
     }
