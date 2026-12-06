@@ -98,7 +98,7 @@ jobs:
           today = datetime.datetime.now(ZoneInfo("Europe/Stockholm")).date()
           monday = today - datetime.timedelta(days=today.weekday())
           weekdays = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag"]
-          wanted = {monday + datetime.timedelta(days=i): weekdays[i] for i in range(5)}
+          wanted = {monday + datetime.timedelta(days=i): weekdays[i % 5] for i in range(15) if (monday + datetime.timedelta(days=i)).weekday() < 5}
           url = "https://menu.matildaplatform.com/rss?displayMode=Week&distributorId=684ae3739eb9066bde5e1de9&lang=sv"
           request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
           with urllib.request.urlopen(request, timeout=30) as response:
@@ -148,7 +148,7 @@ jobs:
                   print("RSS DEBUG", wanted[date], "title=", repr(title_raw), "description=", repr(description_raw),
                         "all_fields=", repr([(node.tag, node.text) for node in item]))
               is_side = bool(re.search(r"^(?:tillbehör|tillbehören)(?:\s|:|-|$)", description, re.I))
-              entry = grouped.setdefault(date, {"date": date.strftime("%d/%m"), "weekday": wanted[date], "meal": "", "accessories": []})
+              entry = grouped.setdefault(date, {"date": date.isoformat(), "weekday": weekdays[date.weekday()], "meal": "", "accessories": []})
               if is_side:
                   side_text = description or title
                   side_text = re.sub(r"^(?:måndag|tisdag|onsdag|torsdag|fredag)\s*", "", side_text, flags=re.I)
@@ -179,7 +179,7 @@ jobs:
                       print("Thursday RSS item had no meal text; title=", repr(title_raw), "description=", repr(description_raw), "fields=", repr([(node.tag, node.text) for node in item]))
 
           meals = list(grouped.values())
-          meals.sort(key=lambda item: weekdays.index(item["weekday"]))
+          meals.sort(key=lambda item: item["date"])
           for item in meals:
               item["accessories"] = " • ".join(dict.fromkeys(item["accessories"]))
           with open("weeklymeal.json", "w", encoding="utf-8") as output:
