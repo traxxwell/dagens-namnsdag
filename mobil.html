@@ -57,6 +57,16 @@
     .copy-status { min-height:18px; margin:8px 0 0; font-size:12px; font-weight:700; }
 
 
+
+    /* Särskilda kalenderdagar – visas bara när dagens datum finns i kalendern */
+    #specialDay { display:none; margin:0 0 14px; padding:16px 18px; border-radius:19px; text-align:left; background:color-mix(in srgb,var(--day-primary) 16%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 28%,transparent); box-shadow:0 8px 22px #0000000d; }
+    #specialDay.visible { display:flex; align-items:center; gap:13px; }
+    .special-day-emoji { flex:0 0 auto; font-size:30px; line-height:1; }
+    .special-day-copy { min-width:0; }
+    .special-day-kicker { margin-bottom:4px; font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; opacity:.65; }
+    .special-day-title { font-size:16px; line-height:1.25; font-weight:700; }
+    .special-day-description { margin-top:4px; font-size:12px; line-height:1.4; font-weight:500; opacity:.78; }
+
     /* Veckans lunch */
     #lunchWeekView { display:none; margin-top:17px; }
     #lunchWeekView.open { display:block; }
@@ -104,6 +114,7 @@
       <div class="eyebrow">Tystberga skola</div>
       <div class="date" id="date">Hämtar dagens datum…</div><div class="date" id="weekNumber">Vecka …</div>
     </header>
+    <section id="specialDay" aria-live="polite" aria-label="Dagens särskilda kalenderdag"></section>
     <section class="panel" aria-live="polite">
       <div class="label">Namnsdag</div>
       <div class="value" id="names">Hämtar…</div>
@@ -186,6 +197,53 @@
     const statusEl = document.getElementById("status");
     const dateEl = document.getElementById("date");
     const weekNumberEl = document.getElementById("weekNumber");
+
+    // Särskilda kalenderdagar. Datum anges som MM-DD och återkommer varje år.
+    // Lägg till eller ändra dagar här – kortet visas bara på matchande datum.
+    const specialCalendarDays = {
+      "01-27": { emoji:"🕯️", title:"Förintelsens minnesdag", description:"En dag för att minnas Förintelsens offer och hedra alla som drabbades." },
+      "02-14": { emoji:"❤️", title:"Alla hjärtans dag", description:"En dag för omtanke, vänskap och kärlek." },
+      "04-01": { emoji:"🤡", title:"Första april", description:"Dagen då många passar på att skoja lite extra." },
+      "04-22": { emoji:"🌍", title:"Internationella dagen för Moder Jord", description:"En dag som uppmärksammar vår planet och miljön." },
+      "04-23": { emoji:"📚", title:"Världsbokdagen", description:"Vi uppmärksammar böcker, läsning och berättelser." },
+      "05-01": { emoji:"🌼", title:"Första maj", description:"En svensk helgdag och arbetarrörelsens internationella högtidsdag." },
+      "06-05": { emoji:"🌱", title:"Världsmiljödagen", description:"En dag för att uppmärksamma miljö och hållbar utveckling." },
+      "06-06": { emoji:"🇸🇪", title:"Sveriges nationaldag", description:"Vi firar Sverige och den svenska nationaldagen." },
+      "10-24": { emoji:"🌐", title:"FN-dagen", description:"En dag som uppmärksammar Förenta nationerna och internationellt samarbete." },
+      "11-20": { emoji:"🧒", title:"Internationella barndagen", description:"En dag som uppmärksammar barns rättigheter." },
+      "12-06": { emoji:"🇫🇮", title:"Finlands självständighetsdag", description:"Idag firar Finland sin självständighet." },
+      "12-10": { emoji:"🏅", title:"Nobeldagen", description:"Nobelprisen delas traditionellt ut i Stockholm och Oslo." },
+      "12-13": { emoji:"🕯️", title:"Lucia", description:"En ljus och stämningsfull tradition mitt i december." },
+      "12-24": { emoji:"🎄", title:"Julafton", description:"En av årets stora högtidsdagar i Sverige." },
+      "12-31": { emoji:"🎆", title:"Nyårsafton", description:"Vi firar in det nya året." }
+    };
+
+    function renderSpecialCalendarDay() {
+      const target = document.getElementById("specialDay");
+      const specialDay = specialCalendarDays[todayInSweden().slice(5)];
+      target.replaceChildren();
+      target.classList.toggle("visible", Boolean(specialDay));
+      if (!specialDay) return;
+
+      const emoji = document.createElement("div");
+      emoji.className = "special-day-emoji";
+      emoji.setAttribute("aria-hidden", "true");
+      emoji.textContent = specialDay.emoji;
+
+      const copy = document.createElement("div");
+      copy.className = "special-day-copy";
+      const kicker = document.createElement("div");
+      kicker.className = "special-day-kicker";
+      kicker.textContent = "Idag uppmärksammar vi";
+      const title = document.createElement("div");
+      title.className = "special-day-title";
+      title.textContent = specialDay.title;
+      const description = document.createElement("div");
+      description.className = "special-day-description";
+      description.textContent = specialDay.description;
+      copy.append(kicker, title, description);
+      target.append(emoji, copy);
+    }
 
     // Starta hämtningen direkt så att data inte blir beroende av att
     // de utfällbara gränssnitten längre ned initieras utan fel.
@@ -370,6 +428,7 @@
 
     async function update() {
       if (statusEl) statusEl.textContent = "";
+      renderSpecialCalendarDay();
       const formattedDate = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Stockholm", weekday:"long", day:"numeric", month:"long" }).format(new Date());
       const dateParts = formattedDate.split(" ");
       dateParts[0] = dateParts[0].charAt(0).toLocaleUpperCase("sv-SE") + dateParts[0].slice(1);
