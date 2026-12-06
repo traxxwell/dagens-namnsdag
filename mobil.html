@@ -482,7 +482,7 @@
       const weekNumber = isoWeekNumber(new Date(Date.UTC(selectedLunchWeekStart.getFullYear(),selectedLunchWeekStart.getMonth(),selectedLunchWeekStart.getDate())));
       lunchWeekLabelEl.textContent = "Vecka " + weekNumber;
       previousLunchWeekButton.disabled = earliestLunchWeekStart && selectedLunchWeekStart <= earliestLunchWeekStart;
-      nextLunchWeekButton.disabled = latestLunchWeekStart && selectedLunchWeekStart >= latestLunchWeekStart;
+      nextLunchWeekButton.disabled = latestLunchWeekStart && selectedLunchWeekStart >= addWeeks(latestLunchWeekStart,1);
     }
     function showWeekLunchDay(index) {
       selectedLunchDay = index;
