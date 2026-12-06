@@ -60,7 +60,9 @@
 
     /* Särskilda kalenderdagar – visas bara när dagens datum finns i kalendern */
     #specialDay { display:none; margin:0 0 14px; padding:16px 18px; border-radius:19px; text-align:left; background:color-mix(in srgb,var(--day-primary) 16%,var(--day-background)); border:1px solid color-mix(in srgb,var(--day-text) 28%,transparent); box-shadow:0 8px 22px #0000000d; }
-    #specialDay.visible { display:flex; flex-direction:column; gap:12px; }\n    .special-day-item { display:flex; align-items:center; gap:13px; min-width:0; }\n    .special-day-item + .special-day-item { padding-top:12px; border-top:1px solid color-mix(in srgb,var(--day-text) 20%,transparent); }
+    #specialDay.visible { display:flex; flex-direction:column; gap:12px; }
+    .special-day-item { display:flex; align-items:center; gap:13px; min-width:0; }
+    .special-day-item + .special-day-item { padding-top:12px; border-top:1px solid color-mix(in srgb,var(--day-text) 20%,transparent); }
     .special-day-emoji { flex:0 0 auto; font-size:30px; line-height:1; }
     .special-day-copy { min-width:0; }
     .special-day-kicker { margin-bottom:4px; font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; opacity:.65; }
