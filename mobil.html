@@ -267,8 +267,8 @@
       add(addDays(midsummerEve, 1), { emoji:"🌼", title:"Midsommardagen", description:"En svensk helgdag med rötter i gamla midsommartraditioner." });
 
       // Alla helgons dag: lördagen mellan 31 oktober och 6 november.
-      const nov1 = new Date(Date.UTC(year, 10, 1));
-      const allSaints = addDays(nov1, (6 - nov1.getUTCDay() + 7) % 7);
+      const oct31 = new Date(Date.UTC(year, 9, 31));
+      const allSaints = addDays(oct31, (6 - oct31.getUTCDay() + 7) % 7);
       add(allSaints, { emoji:"🕯️", title:"Alla helgons dag", description:"En dag då många minns och hedrar nära och kära som gått bort." });
 
       // Första advent: söndagen mellan 27 november och 3 december.
