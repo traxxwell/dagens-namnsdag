@@ -21,6 +21,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Write site update timestamp
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+
+          updated_at = subprocess.check_output(
+              ["git", "log", "-1", "--format=%cI"], text=True
+          ).strip()
+          with open("site-meta.json", "w", encoding="utf-8") as output:
+              json.dump({"updated_at": updated_at}, output)
+          print("Site update timestamp:", updated_at)
+          PY
       - name: Fetch today's lunch from Matilda RSS
         run: |
           python - <<'PY'
