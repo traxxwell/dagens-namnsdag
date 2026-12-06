@@ -279,6 +279,9 @@
       const nov27 = new Date(Date.UTC(year, 10, 27));
       const advent = addDays(nov27, (7 - nov27.getUTCDay()) % 7);
       add(advent, { emoji:"🕯️", title:"Första advent", description:"Vi tänder det första ljuset och börjar räkna ner till jul." });
+      add(addDays(advent, 7), { emoji:"🕯️🕯️", title:"Andra advent", description:"Vi tänder det andra ljuset i adventsljusstaken." });
+      add(addDays(advent, 14), { emoji:"🕯️🕯️🕯️", title:"Tredje advent", description:"Vi tänder det tredje ljuset och närmar oss jul." });
+      add(addDays(advent, 21), { emoji:"🕯️🕯️🕯️🕯️", title:"Fjärde advent", description:"Vi tänder det fjärde ljuset – snart är det jul." });
       return days;
     }
 
