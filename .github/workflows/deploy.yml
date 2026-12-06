@@ -98,7 +98,7 @@ jobs:
 
           today = datetime.datetime.now(ZoneInfo("Europe/Stockholm")).date()
           monday = today - datetime.timedelta(days=today.weekday())
-          end_date = monday + datetime.timedelta(days=13)
+          end_date = monday + datetime.timedelta(days=365)
           weekdays = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag"]
 
           params = urllib.parse.urlencode({
