@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
-<title>Skoldagar kvar till jullovet</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Skoldagar kvar till nästa lov</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
@@ -46,13 +46,25 @@
   </style>
 </head>
 <body>
-  <main id="digits" aria-live="polite" aria-label="Skoldagar kvar till jullovet"></main>
+  <main id="digits" aria-live="polite" aria-label="Skoldagar kvar till nästa lov"></main>
   <script src="./theme.js"></script>
   <script>
-    // Sista skoldagen i Nyköpings kommun höstterminen 2026 är 18 december.
-    // Studiedagen 25 november räknas inte som skoldag.
-    const LAST_SCHOOL_DAY = "2026-12-18";
-    const NON_SCHOOL_DAYS = new Set(["2026-11-25"]);
+    // Sista skoldagen före respektive lov i Nyköpings kommuns läsår 2026/27.
+    // Lovdagar, helger och studiedagen 9 mars räknas inte som skoldagar.
+    const BREAKS = [
+      { name: "jullovet", lastSchoolDay: "2026-12-18" },
+      { name: "sportlovet", lastSchoolDay: "2027-02-19" },
+      { name: "påsklovet", lastSchoolDay: "2027-03-25" },
+      { name: "sommarlovet", lastSchoolDay: "2027-06-11" }
+    ];
+
+    const NON_SCHOOL_DAYS = new Set([
+      "2027-03-09", // studiedag
+      "2027-03-26", // långfredag
+      "2027-03-29", // annandag påsk
+      "2027-05-06", // Kristi himmelsfärdsdag
+      "2027-05-07"  // klämdag
+    ]);
 
     function dateInSweden() {
       const parts = new Intl.DateTimeFormat("en-CA", {
@@ -62,13 +74,17 @@
       return get("year") + "-" + get("month") + "-" + get("day");
     }
 
-    function countSchoolDays() {
-      const today = dateInSweden();
+    function getNextBreak(today) {
+      return BREAKS.find(item => item.lastSchoolDay >= today) || null;
+    }
+
+    function countSchoolDays(today, lastSchoolDay) {
       const start = new Date(today + "T12:00:00");
-      const end = new Date(LAST_SCHOOL_DAY + "T12:00:00");
+      const end = new Date(lastSchoolDay + "T12:00:00");
       let count = 0;
       const day = new Date(start);
       day.setDate(day.getDate() + 1);
+
       while (day <= end) {
         const weekday = day.getDay();
         const key = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
@@ -79,10 +95,17 @@
     }
 
     function render() {
-      const count = countSchoolDays();
+      const today = dateInSweden();
+      const nextBreak = getNextBreak(today);
+      const count = nextBreak ? countSchoolDays(today, nextBreak.lastSchoolDay) : 0;
       const value = String(count);
+
       document.getElementById("digits").innerHTML = [...value]
         .map(digit => '<span class="digit">' + digit + '</span>').join("");
+
+      const label = nextBreak ? "Skoldagar kvar till " + nextBreak.name : "Läsårets lov är slut";
+      document.getElementById("digits").setAttribute("aria-label", label);
+      document.title = nextBreak ? "Skoldagar kvar till " + nextBreak.name : "Läsårets lov är slut";
     }
 
     render();
