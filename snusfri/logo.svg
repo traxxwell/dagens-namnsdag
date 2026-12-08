@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 260" role="img" aria-labelledby="title desc">
+<title id="title">SNUSFRI – Nikotinfri iallafall</title><desc id="desc">Neonlogotyp med en stiliserad blixtsymbol och texten SNUSFRI, Nikotinfri iallafall.</desc>
+<defs>
+ <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39f5dc"/><stop offset="1" stop-color="#4b8cff"/></linearGradient>
+ <filter id="glow" x="-40%" y="-50%" width="180%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g transform="translate(22 28)" filter="url(#glow)">
+ <path d="M92 5 18 105h57l-14 92 91-119H94z" fill="none" stroke="url(#neon)" stroke-width="9" stroke-linejoin="round"/>
+ <circle cx="82" cy="101" r="94" fill="none" stroke="#39f5dc" stroke-opacity=".38" stroke-width="3"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="900" letter-spacing="8">
+ <text x="220" y="145" font-size="112" fill="#f4f8ff">SNUS</text>
+ <text x="555" y="145" font-size="112" fill="url(#neon)" filter="url(#glow)">FRI</text>
+</g>
+<text x="225" y="207" font-family="Arial,Helvetica,sans-serif" font-size="31" font-weight="700" letter-spacing="5" fill="#39f5dc">NIKOTINFRI IALLAFALL</text>
+</svg>
