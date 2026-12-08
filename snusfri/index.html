@@ -28,21 +28,16 @@ body{position:relative;background-color:#070b14;background-image:linear-gradient
 @keyframes buttonGlow{from{background-position:0% 50%}to{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){body,.primary{animation:none!important;background-position:50% 50%!important}.card,.mile{transition:none!important}}
 
-/* Accentfärger följer samma levande färgtema */
-.brand span,.eyebrow,.week-note,.accent,.navbtn.active,.mile.done b,.progress i,.topbtn{
-  animation:accentHue 22s ease-in-out infinite alternate;
-}
-.primary{
-  animation:buttonGlow 9s ease-in-out infinite alternate,accentHue 22s ease-in-out infinite alternate;
-}
-@keyframes accentHue{
+/* Hela gränssnittet skiftar i takt med bakgrunden */
+.shell,body>nav{animation:uiHueSync 22s ease-in-out infinite alternate}
+@keyframes uiHueSync{
   0%{filter:hue-rotate(0deg)}
-  50%{filter:hue-rotate(32deg)}
-  100%{filter:hue-rotate(68deg)}
+  25%{filter:hue-rotate(22deg)}
+  55%{filter:hue-rotate(48deg)}
+  80%{filter:hue-rotate(68deg)}
+  100%{filter:hue-rotate(88deg)}
 }
-@media(prefers-reduced-motion:reduce){
-  .brand span,.eyebrow,.week-note,.accent,.navbtn.active,.mile.done b,.progress i,.topbtn,.primary{animation:none!important;filter:none!important}
-}
+@media(prefers-reduced-motion:reduce){.shell,body>nav{animation:none!important;filter:none!important}}
 
 @media(min-width:600px){.shell{padding-top:30px}.hero{padding-top:42px}.grid{gap:16px}.card{padding:22px}}
 @media print{body{background:#fff;color:#111;padding:0}.shell{max-width:none}.top,nav,.actions,.sectionhead,.grid,.view:not(#shareView){display:none!important}#shareView{display:block!important}.sharecard{background:#081522!important;color:#fff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;min-height:90vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:50px;border-radius:24px}.sharecard *{color:#fff!important}.sharecard .shareaccent{color:#39f5dc!important}}
@@ -90,6 +85,6 @@ const week=card.querySelector('.week-note'),wp=pos(week),ws=style(week);x.fillSt
 const days=card.querySelector('.days'),dp=pos(days),ds=style(days),daySmall=days.querySelector('small'),dsp=pos(daySmall),dss=style(daySmall),dayText=days.childNodes[0].textContent.trim();letter(dayText,ds,dp.cx,dp.y+parseFloat(ds.fontSize)*scale*.52);letter(daySmall.textContent.trim(),dss,dsp.cx,dsp.cy);
 const since=card.querySelector('.subline'),sp=pos(since),ss=style(since);x.fillStyle=ss.backgroundColor;x.strokeStyle=ss.borderColor;x.lineWidth=Math.max(1,(parseFloat(ss.borderTopWidth)||1)*scale);rounded(x,sp,(parseFloat(ss.borderTopLeftRadius)||999)*scale);x.fill();x.stroke();letter(since.textContent.trim(),ss,sp.cx,sp.cy);
 const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'nicozero-instagram-story.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Min NICOZERO-resa'})}catch(e){if(e.name!=='AbortError')toast('Kunde inte öppna delning. Försök igen.')}}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nicozero-instagram-story.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}
-load();document.body.style.animationDelay=(-Math.random()*22)+'s';setInterval(()=>{if(data.start)render()},60000);
+load();const themeDelay=(-Math.random()*22)+'s';document.body.style.animationDelay=themeDelay;document.querySelector('.shell').style.animationDelay=themeDelay;document.querySelector('nav').style.animationDelay=themeDelay;setInterval(()=>{if(data.start)render()},60000);
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
