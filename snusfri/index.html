@@ -18,7 +18,8 @@ nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:10px 12px calc(10px
 
 /* Levande neonbakgrund */
 body{position:relative;isolation:isolate;background-color:#070b14;background-image:radial-gradient(ellipse at 50% -15%,#123c4b 0,transparent 46%)}
-body:before{content:"";position:fixed;z-index:-1;inset:-28%;pointer-events:none;background:radial-gradient(ellipse at 18% 28%,#087e8b55 0,transparent 34%),radial-gradient(ellipse at 78% 24%,#5140a955 0,transparent 32%),radial-gradient(ellipse at 62% 78%,#145b9b55 0,transparent 38%),radial-gradient(ellipse at 24% 82%,#713b8b33 0,transparent 30%);background-size:140% 140%;filter:blur(34px);opacity:.82;animation:auroraDrift 26s ease-in-out infinite alternate}
+body:before{content:"";position:fixed;z-index:0;inset:-28%;pointer-events:none;background:radial-gradient(ellipse at 18% 28%,#087e8b55 0,transparent 34%),radial-gradient(ellipse at 78% 24%,#5140a955 0,transparent 32%),radial-gradient(ellipse at 62% 78%,#145b9b55 0,transparent 38%),radial-gradient(ellipse at 24% 82%,#713b8b33 0,transparent 30%);background-size:140% 140%;filter:blur(34px);opacity:.82;animation:auroraDrift 26s ease-in-out infinite alternate}
+body>*{position:relative;z-index:1}body>nav{z-index:5}body>.toast{z-index:9}
 @keyframes auroraDrift{0%{transform:translate3d(-2%, -1%, 0) scale(1) rotate(-2deg);background-position:0% 20%}50%{transform:translate3d(2%, 1%, 0) scale(1.06) rotate(2deg);background-position:70% 55%}100%{transform:translate3d(-1%, 2%, 0) scale(1.02) rotate(-1deg);background-position:100% 80%}}
 .card{background:linear-gradient(145deg,#142236eF,#0d1522eF);box-shadow:0 12px 34px #0004,0 0 24px #3679a00c;transition:border-color .35s ease,box-shadow .35s ease}
 .card:hover{border-color:#3a7180;box-shadow:0 14px 38px #0005,0 0 25px #39f5dc18}
