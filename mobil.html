@@ -570,7 +570,27 @@
             if (isWeekend || data.date !== todayInSweden()) throw Error();
             mealEl.textContent = data.meal || "";
           })
-          .catch(() => { mealEl.textContent = isWeekend ? "" : "Dagens lunch uppdateras…"; }),
+          .catch(async () => {
+            if (isWeekend) {
+              mealEl.textContent = "";
+              return;
+            }
+            // Om dagens separata lunchfil saknas eller inte har uppdaterats,
+            // använd dagens huvudrätt från veckans matsedel som reserv.
+            try {
+              const fallbackResponse = await fetch("./weeklymeal.json?t=" + Date.now(), { cache:"no-store" });
+              if (!fallbackResponse.ok) throw new Error("Veckans matsedel kunde inte hämtas");
+              const fallbackData = await fallbackResponse.json();
+              const todayMeal = (fallbackData.meals || []).find(item =>
+                String(item.date || "").slice(0,10) === todayInSweden()
+              );
+              mealEl.textContent = todayMeal && todayMeal.meal
+                ? todayMeal.meal
+                : "Dagens lunch uppdateras…";
+            } catch (error) {
+              mealEl.textContent = "Dagens lunch uppdateras…";
+            }
+          }),
         fetch("./weeklymeal.json?t=" + Date.now(), { cache:"no-store" })
           .then(r => { if (!r.ok) throw Error(); return r.json(); })
           .then(data => {
